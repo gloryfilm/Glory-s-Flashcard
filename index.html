@@ -1,0 +1,3898 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="플래시카드">
+    <meta name="theme-color" content="#667eea">
+    <title>영어 학습 플래시카드</title>
+    
+    
+    <!-- 폰트는 시스템 폰트 사용 -->
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 2rem;
+        }
+
+
+        .card-counter {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: nowrap;
+            white-space: nowrap;
+        }
+
+        .card-jump {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card-jump input {
+            width: 80px;
+            padding: 0.5rem;
+            border: none;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            backdrop-filter: blur(10px);
+        }
+
+        .card-jump input::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .card-jump input:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .card-jump button {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 0.5rem;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .card-jump button:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .flashcard-container {
+            perspective: 1000px;
+            margin-bottom: 2rem;
+        }
+
+        .flashcard {
+            width: 100%;
+            height: 400px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: pan-y;
+        }
+
+        .flashcard.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 3rem;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            background: white;
+            text-align: center;
+        }
+
+        .card-back {
+            transform: rotateY(180deg);
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .card-text {
+            font-size: 1.5rem;
+            line-height: 1.8;
+            word-wrap: break-word;
+            max-width: 100%;
+        }
+
+        .card-front .card-text {
+            color: #1f2937;
+            font-weight: 500;
+        }
+
+        .card-back .card-text {
+            color: white;
+            font-weight: 400;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .btn {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 0.75rem;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: white;
+            color: #667eea;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+            min-height: 44px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .flip-btn {
+            flex: 1;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .nav-btn {
+            padding: 0.75rem 1.5rem;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 1rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: white;
+            transition: width 0.3s ease;
+            border-radius: 4px;
+        }
+
+        .loading {
+            text-align: center;
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        .hint {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.9rem;
+            margin-top: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 1rem;
+            }
+
+            .flashcard {
+                height: 350px;
+            }
+
+            .card-text {
+                font-size: 1.2rem;
+            }
+
+            .controls {
+                flex-direction: column;
+            }
+
+            .nav-buttons {
+                width: 100%;
+            }
+
+            .nav-btn {
+                flex: 1;
+                min-height: 48px;
+            }
+
+            .card-counter {
+                gap: 0.5rem;
+                font-size: 0.9rem;
+            }
+
+            .card-jump {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .card-jump input {
+                width: 60px;
+                padding: 0.4rem;
+                font-size: 0.9rem;
+                min-height: 44px;
+            }
+
+            .card-jump button {
+                padding: 0.4rem 0.8rem;
+                font-size: 0.8rem;
+                min-height: 44px;
+            }
+
+            .flip-btn {
+                min-height: 48px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="card-counter">
+                <span id="current-card">1</span> / <span id="total-cards">0</span>
+                <div class="card-jump" id="card-jump-container" style="display: none;">
+                    <input type="number" id="jump-input" placeholder="번호" min="1" max="1" disabled>
+                    <button id="jump-btn" onclick="jumpToCard()" disabled>이동</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progress-fill"></div>
+        </div>
+
+        <div id="file-input-container" style="text-align: center; margin-bottom: 2rem;">
+            <input type="file" id="csv-file" accept=".csv" style="display: none;">
+            <button class="btn" onclick="document.getElementById('csv-file').click()" style="background: white; color: #667eea;">
+                📁 CSV 파일 선택하기
+            </button>
+            <div id="file-name" style="color: white; margin-top: 1rem; font-size: 0.9rem;"></div>
+        </div>
+
+        <div id="loading" class="loading" style="display: none;">카드를 불러오는 중...</div>
+
+        <div id="flashcard-container" class="flashcard-container" style="display: none;">
+            <div class="flashcard" id="flashcard">
+                <div class="card-face card-front">
+                    <div class="card-text" id="front-text"></div>
+                </div>
+                <div class="card-face card-back">
+                    <div class="card-text" id="back-text"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="controls" class="controls" style="display: none;">
+            <div class="nav-buttons">
+                <button class="btn nav-btn" id="prev-btn">◀ 이전</button>
+                <button class="btn nav-btn" id="next-btn">다음 ▶</button>
+            </div>
+            <button class="btn flip-btn" id="flip-btn">카드 뒤집기</button>
+        </div>
+
+        <div class="hint">💡 카드를 탭하거나 스와이프해보세요 (좌우: 이동, 상하/탭: 뒤집기)</div>
+    </div>
+
+    <script>
+        let flashcards = [];
+        // 플래시카드 데이터
+        const FLASHCARD_DATA = [
+  {"english": "Hard to know where to start.", "korean": "어디부터 시작해야 할지"},
+  {"english": "I guess to tell the story of the Good Friday murder through my eyes,", "korean": "성금요일 살인 사건
+목격담을 얘기하려면"},
+  {"english": "I got to start here.", "korean": "여기서 시작해야 해요"},
+  {"english": "Nine months ago, when this asshole deacon said something way out of line,", "korean": "9개월 전 재수 없는
+부제가 선을 넘길래"},
+  {"english": "and I did this.", "korean": "이렇게 했죠"},
+  {"english": "Oh, shit.", "korean": "젠장"},
+  {"english": "So, you're a fighter, then?", "korean": "자네 격투가인가?"},
+  {"english": "Uh, no, Father, absolutely not.", "korean": "전혀 아닙니다"},
+  {"english": "Well, we have a deacon who would say otherwise if his jaw wasn't broken.", "korean": "그 부제는 턱이 성하다면
+그렇게 말할 텐데?"},
+  {"english": "In my previous life, yes, I was a boxer,", "korean": "서품받기 전엔
+복서이긴 했습니다"},
+  {"english": "and I lived on the streets. I did some other things.", "korean": "길거리 생활 하느라
+이것저것 했죠"},
+  {"english": "We need fighters today, but to fight the world,", "korean": "투사가 필요하긴 해
+그런데 세상과 싸워야지"},
+  {"english": "not ourselves.", "korean": "우리끼리가 아니라"},
+  {"english": "A priest is a shepherd. The world is a wolf.", "korean": "성직자는 양치기고
+세상은 늑대야"},
+  {"english": "No.", "korean": "아닙니다"},
+  {"english": "I… I don't believe that, Father, respectfully.", "korean": "외람되지만
+제 생각은 다릅니다"},
+  {"english": "You start fighting wolves, and before you know it,", "korean": "늑대와 싸우기 시작하면 나와 다른 것들은
+다 늑대가 되죠"},
+  {"english": "everyone you don't understand is a wolf.", "korean": "나와 다른 것들은
+다 늑대가 되죠"},
+  {"english": "I still got that fighting instinct, and I gave into it today,", "korean": "싸우려는 본능에
+굴한 저와 달리"},
+  {"english": "but Christ came to heal the world, not fight it.", "korean": "그리스도께선 세상을
+치유하러 오신 겁니다"},
+  {"english": "I believe that.", "korean": "전 그걸 믿습니다"},
+  {"english": "It's this, not this, you know?", "korean": "이걸 믿죠, 이게 아니라"},
+  {"english": "I just want to be a good priest.", "korean": "그저 좋은 사제가
+되고 싶을 뿐입니다"},
+  {"english": "Show broken people like me the forgiveness and love of Christ.", "korean": "저처럼 무너진 자에게
+주의 용서와 사랑을 전하는"},
+  {"english": "The world needs that so bad.", "korean": "세상엔 그런 것들이
+절실히 필요합니다"},
+  {"english": "You give me one more shot, and I promise I'll do that.", "korean": "그럴 수 있는 기회를
+한 번만 더 주십시오"},
+  {"english": "Your Excellency,", "korean": "주교님"},
+  {"english": "you stuck your neck out for me so many times.", "korean": "저 때문에 여러 번
+난처하셨는데"},
+  {"english": "-I let you down, and whatever the-- -All right.", "korean": "또 실망시켜드려…
+그래"},
+  {"english": "Listen…", "korean": "잘 듣게"},
+  {"english": "Deacon Clark is famously a dick.", "korean": "클라크 부제는
+졸렬하기로 유명하지"},
+  {"english": "Nobody's actually that upset that you clocked him.", "korean": "자네가 팬 걸로
+화난 사람 없어"},
+  {"english": "In fact, kind of the opposite.", "korean": "오히려 그 반대지"},
+  {"english": "But we do need to do something about it.", "korean": "하지만 이대로
+넘어갈 순 없네"},
+  {"english": "We're sending you to a small parish in Chimney Rock.", "korean": "침니록의 작은 본당으로
+자넬 보낼 생각이야"},
+  {"english": "It's just one priest there now.", "korean": "신부가 한 명뿐인 곳이지"},
+  {"english": "Assistant pastor?", "korean": "보좌 신부로요?"},
+  {"english": "Yeah, well, curb your enthusiasm.", "korean": "너무 들뜨지 말게나"},
+  {"english": "What?", "korean": "왜요?"},
+  {"english": "You're going to Our Lady of Perpetual Fortitude,", "korean": "영원한 불굴의
+성모 성당으로 갈 걸세"},
+  {"english": "led by Monsignor Jefferson Wicks. Have you heard of Jefferson Wicks?", "korean": "제퍼슨 윅스가 본당 신부지
+혹시 들어봤나?"},
+  {"english": "Okay, look, Wicks has his supporters here. I'm not one of them.", "korean": "윅스의 지지자도 있지만
+난 좋아하지 않아"},
+  {"english": "Between you and me,", "korean": "우리끼리 얘기지만"},
+  {"english": "I think he's a few beads shy of a full rosary and a real son of a bitch.", "korean": "사제복만 입었지
+거의 미친놈이야"},
+  {"english": "But what's undeniable is that his flock is shrinking and even calcifying.", "korean": "그곳 신자들이 줄고 있고
+남은 신자들은 고여 썩고 있지"},
+  {"english": "It could use some of what you said in there. You understand?", "korean": "자네가 말한 것들이
+필요한 곳이야 무슨 말인지 아나?"},
+  {"english": "Not at all, but yes.", "korean": "전혀 모르겠지만, 네"},
+  {"english": "Yes, yes, yes, yes, yes.", "korean": "네, 네, 네"},
+  {"english": "-Spirit's got me. Let me at him. -Hey. Hey, hey.", "korean": "성령의 힘으로 해보죠
+잠깐"},
+  {"english": "This, not this, right? Mm?", "korean": "이거로 하는 거야
+이게 아니라"},
+  {"english": "Good luck, kid.", "korean": "행운을 비네"},
+  {"english": "So, that's how I came to Chimney Rock.", "korean": "그래서 침니록에
+오게 된 거예요"},
+  {"english": "Daniel in the lion's den.", "korean": "사자 굴에 던져진
+다니엘처럼"},
+  {"english": "David facing off Goliath.", "korean": "골리앗에 맞서는
+다윗처럼"},
+  {"english": "Young, dumb, and full of Christ.", "korean": "젊고 어리석고
+믿음으로 충만하여 \"영원한 불굴의 성모 성당"},
+  {"english": "Ready for anything.", "korean": "만반의 각오가
+된 채로"},
+  {"english": "Father Jefferson?", "korean": "제퍼슨 신부님?"},
+  {"english": "Hello. Jud Duplenticy from Albany?", "korean": "안녕하세요
+주드 듀플렌티시입니다"},
+  {"english": "Lord be with you, Jud Duplenticy from Albany.", "korean": "주님께서 함께하시길
+주드 듀플렌티시"},
+  {"english": "You here to take my church away from me?", "korean": "내 성당을
+빼앗으러 오셨나?"},
+  {"english": "Oh. No.", "korean": "아뇨"},
+  {"english": "Good.", "korean": "좋아"},
+  {"english": "Okay, call me Monsignor Wicks.", "korean": "몬시뇰 윅스라고 부르게"},
+  {"english": "I see you've met Martha.", "korean": "마사는 이미 만났군"},
+  {"english": "Martha? No.", "korean": "마사요? 아뇨"},
+  {"english": "-Monsignor Wicks. -Jesus!", "korean": "- 몬시뇰 윅스
+- 주여!"},
+  {"english": "I woke up early to polish the silver. It was a bit blotchy.", "korean": "은식기에 얼룩이 있어서
+일찍 일어나 닦았어요"},
+  {"english": "That'll be fine, Martha.", "korean": "괜찮아요, 마사"},
+  {"english": "Father… Jud.", "korean": "주드 신부님?"},
+  {"english": "You are welcome here.", "korean": "잘 오셨어요"},
+  {"english": "-Thank you, Martha. -Mm.", "korean": "감사해요, 마사"},
+  {"english": "I was actually just saying to Father Wicks…", "korean": "윅스 신부님과
+대화 중이어서…"},
+  {"english": "Monsignor Wicks.", "korean": "몬시뇰 윅스예요"},
+  {"english": "Monsignor, right. Sorry.", "korean": "몬시뇰, 죄송해요"},
+  {"english": "And sorry for saying \"Jesus\".", "korean": "주님의 이름을
+헛되이 불러서 죄송해요"},
+  {"english": "Hoo. This is going great, I think.", "korean": "뭔가 잘 풀리는데요"},
+  {"english": "-Bishop Langstrom sent you, huh? -Mm-hmm.", "korean": "랭스트롬 주교가 보냈다고?"},
+  {"english": "Langstrom.", "korean": "랭스트롬"},
+  {"english": "I know him well.", "korean": "그 양반 잘 알지"},
+  {"english": "He handpicked you, sent you here.", "korean": "자넬 콕 집어
+여기로 보냈다니"},
+  {"english": "It says something to me.", "korean": "시사하는 바가 있군"},
+  {"english": "Tells me a lot.", "korean": "아주 여러모로"},
+  {"english": "Well, I… I know you're used to flying solo, but, um…", "korean": "혼자가 익숙하신 건
+잘 알지만…"},
+  {"english": "I'm… I'm here to serve.", "korean": "전 도우러 온 겁니다"},
+  {"english": "Take my confession.", "korean": "내 고해를 들어주게"},
+  {"english": "All right.", "korean": "좋아"},
+  {"english": "Bless me, Father, for I have sinned.", "korean": "성부와 성자와
+성령의 이름으로 아멘"},
+  {"english": "It's been, uh, six weeks since my last confession.", "korean": "고해한 지 6주 됐네"},
+  {"english": "I've envied the material wealth of others.", "korean": "남들의 물질적인 부를
+부러워했어"},
+  {"english": "I saw this luxury car commercial. Sam had it on his TV. Lexus.", "korean": "샘의 TV를 보다가
+렉서스 광고를 보고"},
+  {"english": "And I thought,", "korean": "이렇게 생각했지"},
+  {"english": "Ah! That is a good-looking car.", "korean": "'잘생긴 차구나'"},
+  {"english": "The coupe.", "korean": "쿠페였어"},
+  {"english": "Uh… I've envied the power of great men.", "korean": "높은 사람들의
+권력을 시기했어"},
+  {"english": "Envied my grandfather's power as a priest. I wanted that.", "korean": "사제였던 할아버지의
+권력이 부러웠지"},
+  {"english": "Always did.", "korean": "늘 그랬어"},
+  {"english": "I've masturbated,", "korean": "자위를…"},
+  {"english": "um, four times this week.", "korean": "이번 주엔 네 번?"},
+  {"english": "Four or five, generally, in… What'd I say, six weeks?", "korean": "보통 네댓인데
+아까 6주랬나?"},
+  {"english": "Well, let's say 30 times, masturbated.", "korean": "그럼 30번 했겠군"},
+  {"english": "Uh, this week, in my bed, in the morning once.", "korean": "이번 주엔 아침에
+침대에서 한 번"},
+  {"english": "Once in the shower, standing up, which was convenient.", "korean": "샤워하면서 한 번
+편하더라고"},
+  {"english": "Just use a bath gel.", "korean": "샤워젤 쓰면 되니까"},
+  {"english": "Oh, once in the middle of the night, after a dream about--", "korean": "한 번은 한밤중에
+꿈을 꾸고서…"},
+  {"english": "-That's all right. -About one of those Japanese cat cafés.", "korean": "- 괜찮아요
+- 일본 고양이 카페 꿈"},
+  {"english": "-Okay. -You know, I read this article,", "korean": "- 네
+- 기사에서 봤는데"},
+  {"english": "but the cats were girls, and, you know, so…", "korean": "꿈엔 고양이들이
+여자로 나오더라고"},
+  {"english": "And I hadn't prepared,", "korean": "대비를 못 해서"},
+  {"english": "so I had to finish into a copy of Catholic Chronicle magazine,", "korean": "'가톨릭 크로니클' 잡지에다
+마무리해야 했어"},
+  {"english": "just what was on the end table, which is probably its own kind of sin.", "korean": "그게 협탁에 있었거든
+그것도 나름의 죄겠지"},
+  {"english": "I don't know, maybe not, but… Not good.", "korean": "죄가 아니려나
+아무튼 좋진 않잖아"},
+  {"english": "At the time, I thought this was just weird.", "korean": "그땐 별나다고만
+생각했는데"},
+  {"english": "But looking back now, I know.", "korean": "지금 보니 알겠어요"},
+  {"english": "This was Wicks' first punch.", "korean": "윅스가 날린
+첫 번째 펀치였단 걸"},
+  {"english": "Five Hail Marys and one Glory Be.", "korean": "성모송 다섯 번
+영광송 한 번 바치세요"},
+  {"english": "Thank you, Father.", "korean": "고맙습니다, 신부님"},
+  {"english": "It wouldn't be his last.", "korean": "공격은 계속 이어졌죠"},
+  {"english": "Oh, and welcome", "korean": "잘 왔어"},
+  {"english": "to my church.", "korean": "내 성당에"},
+  {"english": "Over the next few weeks, I settled in", "korean": "천천히 몇 주에 걸쳐"},
+  {"english": "at Our Lady of Perpetual Fortitude.", "korean": "영원한 불굴의
+성모 성당에 적응했죠"},
+  {"english": "The only other full-time employee was the groundskeeper, Samson.", "korean": "다른 상근 직원이라곤
+정원사 샘슨뿐이었어요"},
+  {"english": "Sam.", "korean": "샘이라 불렀죠"},
+  {"english": "It's Monsignor Wicks", "korean": "몬시뇰 윅스 덕에"},
+  {"english": "who gives me the strength every day to not go back to the bottle.", "korean": "다시 술꾼으로
+돌아가지 않고 있죠"},
+  {"english": "He used to drink too.", "korean": "그분도 술을 드셨대요"},
+  {"english": "But he said to me once, \"If I can stave off that demon, you can.", "korean": "그러시더군요 나도 자기처럼 악마를
+물리칠 수 있다고"},
+  {"english": "And every day, it is a struggle.", "korean": "매일이 전쟁이지만"},
+  {"english": "But I have.", "korean": "해냈어요"},
+  {"english": "I credit him and… my sweet Martha.", "korean": "모두 그분과
+사랑하는 마사 덕분이죠"},
+  {"english": "Your… your sweet Martha?", "korean": "사랑하는 마사요?"},
+  {"english": "I'd do anything for her.", "korean": "마사를 위해선
+못 할 게 없어요"},
+  {"english": "My angel on Earth.", "korean": "나의 천사"},
+  {"english": "As far as the church goes, Martha does it all.", "korean": "성당 운영은
+마사가 다 해요"},
+  {"english": "She keeps the books, manages donations, files everything.", "korean": "회계, 헌금 관리
+서류 정리까지"},
+  {"english": "File that.", "korean": "서류철에 넣어요"},
+  {"english": "She launders the vestments, stocks the supplies,", "korean": "제의 세탁하고
+비품 관리하고"},
+  {"english": "feeds Wicks, plays the organ.", "korean": "윅스의 식사를 챙기고
+오르간을 연주하고"},
+  {"english": "She knew where the bodies were buried.", "korean": "성당의 모든 비밀을
+다 알고 있었죠"},
+  {"english": "-So this is the crypt? -Yep.", "korean": "- 여기가 묘실이에요?
+- 네"},
+  {"english": "It's a damn shame. Gotta put up a security camera.", "korean": "한심한 짓거리죠
+CCTV를 달든 해야지"},
+  {"english": "-Is there an entrance? -There is.", "korean": "- 입구도 있어요?
+- 있어요"},
+  {"english": "This right here,", "korean": "여기예요"},
+  {"english": "it's a Lazarus door.", "korean": "라자로의 문"},
+  {"english": "Takes construction equipment to open from the outside.", "korean": "자윅스\" 밖에서 열려면
+중장비가 필요해요"},
+  {"english": "But cantilevered as such that one push", "korean": "하지만 안쪽에는
+고정대가 없어서"},
+  {"english": "will send it tumbling to the ground from inside.", "korean": "안에서 밀면
+문이 쉽게 쓰러지죠"},
+  {"english": "Who's in there then?", "korean": "안에 누가 있는데요?"},
+  {"english": "Prentice.", "korean": "프렌티스요"},
+  {"english": "Wicks' grandfather, the founder of this church.", "korean": "이 성당을 세우신
+윅스의 조부님이에요"},
+  {"english": "Was like a father to me.", "korean": "제겐 아버지 같으셨죠"},
+  {"english": "Makes me sick.", "korean": "속이 뒤집혀요"},
+  {"english": "These kids painting rocket ships all over his sacred resting place.", "korean": "이 신성한 안식처를
+로켓 낙서로 도배하다니"},
+  {"english": "-What are you doing? -Oh, uh…", "korean": "뭐 하는 건가?"},
+  {"english": "Well, I do a little wood-working,", "korean": "목공을 좀 하거든요"},
+  {"english": "so thought I could borrow some of Sam's tools, make a proper--", "korean": "샘의 장비 빌려서
+제대로 된…"},
+  {"english": "No, we leave that.", "korean": "우린 그대로 둬"},
+  {"english": "A reminder of the shameful sin of the harlot whore.", "korean": "음탕한 창녀의 죄악을
+떠올리게 하는 징표로"},
+  {"english": "Take my confession.", "korean": "고해 좀 할까"},
+  {"english": "Yes, the harlot whore.", "korean": "북 클럽
+봄 독서 리스트\" 아, 음탕한 창녀요?"},
+  {"english": "That was Wicks' mother.", "korean": "윅스의 모친이에요"},
+  {"english": "Okay, so what's the deal with that?", "korean": "그분이랑
+무슨 상관인데요?"},
+  {"english": "She was a harlot and a whore.", "korean": "음탕한 창녀였어요"},
+  {"english": "Okay.", "korean": "그렇군요"},
+  {"english": "When Prentice entered the priesthood and founded this church,", "korean": "프렌티스는 서품받고
+이 성당을 세웠을 때"},
+  {"english": "he was widowed with a daughter.", "korean": "딸 하나 있는
+홀아비였어요"},
+  {"english": "Grace was her name.", "korean": "딸 이름은 그레이스였죠"},
+  {"english": "Always a bad seed.", "korean": "태생부터
+못된 여자였달까"},
+  {"english": "She loved revealing clothes and her fancy brands.", "korean": "야한 옷만 입고
+명품을 좋아했죠"},
+  {"english": "Fancy brands… Oof.", "korean": "명품이요?"},
+  {"english": "-Mm. -Yeah.", "korean": "알겠네요"},
+  {"english": "As a teenager, she slutted around bars,", "korean": "십 대 때부터
+술집 들락거리다가"},
+  {"english": "was soon pregnant by a drifter.", "korean": "떠돌이의 애를 가졌죠"},
+  {"english": "Prentice had a vast family fortune in the bank.", "korean": "프렌티스는 막대한 유산을
+은행에 맡겨뒀어요"},
+  {"english": "To protect his grandson, Wicks,", "korean": "손자인 윅스를
+지키기 위해서"},
+  {"english": "he promised that if Grace stayed under his roof,", "korean": "그레이스에게 자기 곁에
+머물러만 있으면"},
+  {"english": "the fortune would be willed to her.", "korean": "유산을 물려주겠다
+약속했죠"},
+  {"english": "And so the whore waited for her father to die.", "korean": "그 창녀는 아버지가
+죽기만을 기다렸어요"},
+  {"english": "Oh, it weighed on him heavily.", "korean": "그분께는
+무거운 짐이었죠"},
+  {"english": "Martha, remember this.", "korean": "마사, 명심하렴"},
+  {"english": "Wealth and the power that comes with it,", "korean": "재물과
+그것이 주는 권력은"},
+  {"english": "is Eve's Apple.", "korean": "이브의 사과란다"},
+  {"english": "Temptation that leads to the fall.", "korean": "타락으로 이끄는 유혹이지"},
+  {"english": "I must protect our loved ones from its corrupting influence,", "korean": "부패한 유혹으로부터
+가족들을 지켜내련다"},
+  {"english": "at all costs.", "korean": "무슨 수를 써서라도"},
+  {"english": "His day came at last.", "korean": "마침내 마지막 날을
+맞으셨고"},
+  {"english": "I was there.", "korean": "나도 거기 있었어요"},
+  {"english": "I saw Prentice take his final communion", "korean": "마지막 영성체를 하시고"},
+  {"english": "and die on the holy altar.", "korean": "제단에서 돌아가셨죠"},
+  {"english": "At peace.", "korean": "평온하게"},
+  {"english": "The harlot whore went straight to Prentice's attorney.", "korean": "그 음탕한 창녀는
+곧장 변호사에게 가서"},
+  {"english": "Give me my money,\" she said.", "korean": "내 돈 내놓으라고
+말했어요"},
+  {"english": "And do you know what he said?", "korean": "그랬더니 뭐랬게요?"},
+  {"english": "Yes, you are heir to every single penny Prentice had.", "korean": "'네, 아버님의 유산을
+모두 상속하셨습니다'"},
+  {"english": "And in his accounts,", "korean": "그런데 잔고에…"},
+  {"english": "not one hot dime.", "korean": "한 푼도 없었어요"},
+  {"english": "Mm, what did he do with the fortune?", "korean": "그 재산을
+어떻게 하셨대요?"},
+  {"english": "Gave it to the poor, say some.", "korean": "가난한 사람들에게
+줬다고도 하고"},
+  {"english": "Threw it in the ocean, say others. No one knows.", "korean": "바다에 버렸다고도 하고
+아무도 몰라요"},
+  {"english": "It was gone.", "korean": "그냥 사라졌어요"},
+  {"english": "That holy man's final act of grace", "korean": "그 거룩한 분의
+마지막 은총은"},
+  {"english": "was to keep the corrupting evil out of wicked hands.", "korean": "타락의 원흉을 악한 손에
+넘기지 않으신 거죠"},
+  {"english": "All that he left her…", "korean": "그분이 남기신 건…"},
+  {"english": "was this.", "korean": "이것뿐이었어요"},
+  {"english": "What is this?\" she said.", "korean": "그 여자는
+이게 뭐냐 했지만"},
+  {"english": "But I knew.", "korean": "난 알았어요"},
+  {"english": "Look not for Eve's Apple.", "korean": "'이브의 사과를
+찾지 마라'"},
+  {"english": "Your inheritance is now Christ.", "korean": "'네가 상속할 것은
+그리스도다'"},
+  {"english": "That night, she had her revenge.", "korean": "그날 밤 그 여자는
+복수를 했어요"},
+  {"english": "In a demonic rage,", "korean": "악마 같은 격노로"},
+  {"english": "she defiled this holy place.", "korean": "이 거룩한 곳을
+모독했죠"},
+  {"english": "Blasphemy, desecration.", "korean": "신성모독, 성물 파괴"},
+  {"english": "Evil incarnate.", "korean": "악의 화신이었어요"},
+  {"english": "I said, \"Sister Grace,", "korean": "제가 말했어요
+'그레이스 자매님'"},
+  {"english": "God, your Father, will forgive you in His love.", "korean": "'하느님 아버지께선
+사랑으로 용서하실 거예요'"},
+  {"english": "She died,", "korean": "죽었어요"},
+  {"english": "throwing herself against Prentice's tomb.", "korean": "프렌티스의 무덤에
+몸을 던지면서"},
+  {"english": "Brain aneurysm, they said.", "korean": "사인은 뇌출혈이었죠"},
+  {"english": "Struck down, I say,", "korean": "내가 보기엔"},
+  {"english": "by God in His mercy.", "korean": "신께서 자비로
+거두신 거예요"},
+  {"english": "Holy shit.", "korean": "하느님 맙소사"},
+  {"english": "Sorry, sorry.", "korean": "죄송해요"},
+  {"english": "The darkness of that story was the bedrock of this place.", "korean": "그 사연의 어둠이
+이곳의 근간이었죠"},
+  {"english": "You could feel it.", "korean": "느껴질 정도예요"},
+  {"english": "And he asked, \"Who told you…", "korean": "물으시기를 '누가…'"},
+  {"english": "So what would draw someone to make this their spiritual home?", "korean": "이런데도 왜 이곳에서
+신앙생활을 할까요?"},
+  {"english": "The core group of regulars all had their reasons.", "korean": "주요 신자들은
+각자의 이유가 있어요"},
+  {"english": "And these will be our suspects.", "korean": "이 사람들이
+우리 용의자니까"},
+  {"english": "So I should introduce them.", "korean": "한 명씩 소개할게요"},
+  {"english": "Vera Draven, local attorney. She was loyal and devoted.", "korean": "베라 드레이븐, 변호사
+충실하고 독실한 신자죠"},
+  {"english": "My dad was Wicks' attorney and drinking buddy.", "korean": "아버지가 윅스의
+변호사이자 술친구셨어요"},
+  {"english": "The boys.", "korean": "남자들이란"},
+  {"english": "And so you became a lawyer so you could take over his family practice?", "korean": "가업을 물려받으려고
+변호사 되신 거예요?"},
+  {"english": "I became a lawyer because I wanted to do great things in the world.", "korean": "세상에 좋은 일을
+하고 싶어서 됐죠"},
+  {"english": "But this place is my dad's legacy.", "korean": "하지만 이 사무소는
+아버지의 유산이에요"},
+  {"english": "And he wanted me to…", "korean": "돌아가신 후에도…"},
+  {"english": "-Thank you. -…keep it going after he passed.", "korean": "- 감사합니다
+- 유지해 달라 하셔서"},
+  {"english": "So here I am.", "korean": "여기 있는 거죠"},
+  {"english": "Yo, yo. Hey, Vera.", "korean": "안녕, 베라"},
+  {"english": "-Hi. Oh. Thank you. -Would you fill this up?", "korean": "- 안녕, 고마워
+- 이거 좀 채워줘"},
+  {"english": "Her adopted son, Cy, just moved back home", "korean": "양아들 싸이는
+정계에 진출하려다"},
+  {"english": "after trying and failing to get a foothold in politics.", "korean": "끝내 실패하고
+최근에 돌아왔죠"},
+  {"english": "Hey.", "korean": "- 안녕하세요
+- 안녕하세요"},
+  {"english": "Okay.", "korean": "그래"},
+  {"english": "It's nice having him back?", "korean": "아드님 돌아와서
+좋으세요?"},
+  {"english": "When Vera was young, just out of law school,", "korean": "베라가 젊어서
+로스쿨을 졸업했을 때"},
+  {"english": "her dad came home with ten-year-old Cy, out of the blue,", "korean": "아버지가 10살짜리
+싸이를 데려와서 난데없이 베라에게
+키우라고 했죠"},
+  {"english": "and told Vera she was gonna raise him.", "korean": "난데없이 베라에게
+키우라고 했죠"},
+  {"english": "No questions asked.", "korean": "아무 설명도 없이"},
+  {"english": "The whole town knew he was obviously her illegitimate brother.", "korean": "배다른 남동생이란 건
+모두가 알았어요"},
+  {"english": "But Vera accepted it.", "korean": "하지만 베라는
+받아들였어요"},
+  {"english": "She did it.", "korean": "그리고 키웠죠"},
+  {"english": "I've given up a lot to…", "korean": "많은 걸 포기하고"},
+  {"english": "…be loyal to my dad and to Cy and to Wicks.", "korean": "아버지와 싸이와 윅스를
+챙기며 살았어요"},
+  {"english": "So I think that", "korean": "그러니까…"},
+  {"english": "when my dad is looking down on me from heaven,", "korean": "아버지가 천국에서
+저를 내려다보신다면"},
+  {"english": "I think he is very…  …pleased with me.", "korean": "정말 흡족하게
+웃으실 거예요"},
+  {"english": "So I guess that's nice.", "korean": "그거면 됐죠"},
+  {"english": "I came this close.", "korean": "아쉽게 됐죠"},
+  {"english": "I was the GOP golden boy, the great hope.", "korean": "전 공화당의
+기대주였거든요"},
+  {"english": "I've got connections and ins and outs.", "korean": "연줄도 있고
+수완도 있었는데"},
+  {"english": "I was on the cusp, but I just couldn't engage voters.", "korean": "유권자들 마음을
+얻지 못했어요"},
+  {"english": "I didn't… have that cult of personality thing, I guess.", "korean": "카리스마 같은 게
+없었나 봐요"},
+  {"english": "It's hard connecting with people in a genuine way.", "korean": "진정한 소통은
+어려운 거니까요"},
+  {"english": "-I know. -Mm-hmm.", "korean": "알아요"},
+  {"english": "I tried everything. Believe me, I hammered the race thing.", "korean": "안 해본 게 없어요
+인종 문제도 때리고"},
+  {"english": "I hammered the gender thing, the trans thing,", "korean": "젠더, 트랜스 문제"},
+  {"english": "the border thing, the homeless thing,", "korean": "국경, 노숙자 문제"},
+  {"english": "the war thing, the election thing, the abortion thing, the climate thing.", "korean": "전쟁, 선거 부정
+낙태, 기후 문제"},
+  {"english": "Thing about induction stoves, Israel, library books, vaccines,", "korean": "인덕션 문제, 이스라엘
+도서관, 백신"},
+  {"english": "pronouns, AK-47s, socialism, BLM,", "korean": "젠더 대명사, AK-47
+사회주의, 흑인 인권"},
+  {"english": "CRT, the CDC, DEI, 5G, everything.", "korean": "인종론, 질병통제센터
+다양성, 5G, 전부 다"},
+  {"english": "All of it I did. Nobody, just nothing.", "korean": "다 해봤는데
+아무 반응도 없어요"},
+  {"english": "People are just numb these days. I don't know why.", "korean": "왠지 모르겠지만
+요샌 다들 시큰둥해요"},
+  {"english": "Maybe we need to get back to fundamentals, you know,", "korean": "기본으로 돌아갈 때가
+아닌가 싶어요"},
+  {"english": "basic building blocks on how to genuinely inspire people.", "korean": "사람들에게 영감을 주는
+기본적인 것들"},
+  {"english": "The basics, like, show them something they hate", "korean": "기본이면 사람들이
+싫어하는 거 보여주고"},
+  {"english": "and then make them afraid it's gonna take away something they love?", "korean": "그걸로 피해 볼 거라고
+겁주는 거요?"},
+  {"english": "Well, no.", "korean": "아뇨"},
+  {"english": "Vera.", "korean": "베라"},
+  {"english": "Nat Sharp, the town's local doctor.", "korean": "지역 의사 냇 샤프"},
+  {"english": "His life revolved around his wife, Darla.", "korean": "아내 달라밖에
+모르는 사람이죠"},
+  {"english": "She was his everything.", "korean": "아내가 전부였어요"},
+  {"english": "Darla left me last week.", "korean": "달라가 지난주에
+떠났어요"},
+  {"english": "Oh, I'm sorry.", "korean": "그런 일이…"},
+  {"english": "Took the kids, moved to Tucson", "korean": "애들 데리고 투손으로"},
+  {"english": "with some guy that she met on a Phish message board.", "korean": "'피시' 팬클럽 게시판에서
+만난 남자랑"},
+  {"english": "Phish the band?", "korean": "그 밴드요?"},
+  {"english": "I had no idea.", "korean": "전혀 몰랐어요"},
+  {"english": "Dr. Nat was spinning out.", "korean": "닥터 냇은
+넋이 나갔어요"},
+  {"english": "He wasn't successful enough, rich enough, good enough for her.", "korean": "아내에겐 돈도 명성도
+다 부족한 남자였죠"},
+  {"english": "He would do anything to get her back.", "korean": "아내를 되찾는다면
+뭐든 할 사람이에요"},
+  {"english": "The closest thing we have to a local celebrity,", "korean": "이 지역 셀럽에
+가장 가까운 사람은"},
+  {"english": "the sci-fi writer Lee Ross.", "korean": "SF 작가 리 로스예요"},
+  {"english": "You probably know at least some of his books.", "korean": "몇 권쯤은
+아실지도 몰라요"},
+  {"english": "The Crescent Limbo series, Ice Pick of Time,", "korean": "'초승달 림보' 시리즈
+'시간의 얼음송곳'"},
+  {"english": "The Crystaline Juncture.", "korean": "'수정의 교차점'"},
+  {"english": "Ten years ago, Lee moved here from New York,", "korean": "10년 전에
+뉴욕에서 이사 와서"},
+  {"english": "connected with Wicks and the church, and as he puts it…", "korean": "윅스를 알게 됐는데
+표현을 빌리자면…"},
+  {"english": "Unplugged my brain, you know,", "korean": "뇌에 절여져 있던"},
+  {"english": "from the… liberal hive mind and… come here and…", "korean": "집단 진보 문화를
+버리고 와서…"},
+  {"english": "His book sales and popular standing have been in slow decline ever since.", "korean": "그 후로 책 판매량과
+인기가 천천히 줄었죠"},
+  {"english": "But he'd spent the last year writing a massive book about Wicks.", "korean": "작년 내내 윅스에 대한
+방대한 책을 썼대요"},
+  {"english": "His teachings, my reflections,", "korean": "그분의 가르침과
+저의 성찰"},
+  {"english": "essays and recollections of an acolyte at the feet of a prophet.", "korean": "선지자 앞에 무릎 꿇은
+제자의 수필이랄까"},
+  {"english": "The Holy Man and the Troubadour.", "korean": "'성자와 음유 시인'"},
+  {"english": "I found it a tough read, but he pinned all of his hopes on it.", "korean": "미국의 영혼을 위한
+전쟁 노래\" 전 읽기 어려웠지만
+리에겐 전부였어요"},
+  {"english": "This is my last chance ticket out of Substack hell.", "korean": "블로그 작가 신세를
+탈출할 마지막 기회예요"},
+  {"english": "I can't take it anymore. My readers these days…", "korean": "더 못 버티겠어요
+요새 구독자들은…"},
+  {"english": "I mean, they are survivalist freaks.", "korean": "죄다 정신 나간
+생존주의자 같아요"},
+  {"english": "They all look like John Goodman in The Big Lebowski.", "korean": "'위대한 레보스키'의
+존 굿맨 같다고요"},
+  {"english": "This little shitwick, Cy.", "korean": "거머리 같은 놈"},
+  {"english": "He's got his little influencer fangs in the Monsignor lately.", "korean": "싸이가 몬시뇰에게 붙어
+단물 빨고 있어요"},
+  {"english": "We don't like him. We're all like, \"Wicks. Be careful,", "korean": "다들 싫어해서
+몬시뇰께 말씀드려요"},
+  {"english": "you gotta shake him off. He's bad news. Opportunistic poetaster.", "korean": "기회주의자 사기꾼이니
+멀리하셔야 한다고"},
+  {"english": "We're gonna have to protect Wicks from these leeching millennials.", "korean": "저 거머리 같은 놈을
+떼어내야 할 텐데"},
+  {"english": "Simone was new to town, and new to the church.", "korean": "시몬은 최근에 이사 온
+새 신자예요"},
+  {"english": "She'd been a world-class cellist.", "korean": "세계적인 첼리스트였지만…"},
+  {"english": "Forced to retire five years ago for health reasons.", "korean": "5년 전 건강상 이유로
+은퇴해야 했어요"},
+  {"english": "Chronic pain. Some mysterious nerve thing -that doctors cannot diagnose. -Sorry.", "korean": "진단할 수도 없는
+희귀 신경 질환이었죠"},
+  {"english": "I believed they could heal me.", "korean": "날 고쳐줄 거라고
+믿었죠"},
+  {"english": "Suckered.", "korean": "호구 된 거예요"},
+  {"english": "Dipshit moi.", "korean": "돌팔이들"},
+  {"english": "I mean, to take someone's faith", "korean": "사람의 믿음을 이용해"},
+  {"english": "and exploit it for money", "korean": "돈을 뜯어내는 건"},
+  {"english": "is the ultimate evil.", "korean": "악마 같은 짓이에요"},
+  {"english": "Don't you think it is?", "korean": "안 그래요?"},
+  {"english": "Yeah. Yeah, it's bad.", "korean": "네, 나쁜 짓이죠"},
+  {"english": "But I understand wanting to believe.", "korean": "하지만 믿고 싶어 하는
+마음은 이해해요"},
+  {"english": "This feels different, though.", "korean": "하지만 이번엔
+느낌이 달라요"},
+  {"english": "Faith in God to heal me.", "korean": "하느님께서
+치유하신다는 믿음"},
+  {"english": "This is different.", "korean": "이건 달라요"},
+  {"english": "I feel hopeful now.", "korean": "이젠 희망이 느껴져요"},
+  {"english": "Like a miracle could happen.", "korean": "기적이라도
+일어날 것 같은"},
+  {"english": "That's how Monsignor Wicks makes me feel.", "korean": "몬시뇰 윅스를 만나면
+그런 느낌이 들어요"},
+  {"english": "The Spirit really moved him today, huh?", "korean": "오늘 성령이
+충만하신 것 같죠?"},
+  {"english": "Monsignor!", "korean": "몬시뇰!"},
+  {"english": "Ah, my warrior.", "korean": "나의 전사!"},
+  {"english": "Wicks kept his core group tight.", "korean": "윅스는 핵심 그룹을
+견고히 유지했어요"},
+  {"english": "And the seductive power of his charisma was undeniable.", "korean": "그 카리스마는
+부정할 수가 없었죠"},
+  {"english": "But his method…", "korean": "하지만 방식은…"},
+  {"english": "Every week, he would pick someone out,", "korean": "매주 한 명을 골라"},
+  {"english": "a newcomer usually, and he would attack.", "korean": "대개 새 신자를 골라
+공격했어요"},
+  {"english": "The world wants us all to be okay.", "korean": "세상은 뭘 해도
+괜찮다 합니다"},
+  {"english": "Any of your choices. Make your choices. They're your choices.", "korean": "'나의 선택이라면
+뭘 선택하든 괜찮다'"},
+  {"english": "Don't feel bad.", "korean": "'죄책감 갖지 마라'"},
+  {"english": "Have that affair.", "korean": "'불륜을 저질러라'"},
+  {"english": "Tell that lie.", "korean": "'거짓말을 해라'"},
+  {"english": "Have that child out of wedlock.", "korean": "'혼외자를 낳아라'"},
+  {"english": "Satisfy your selfish heart.", "korean": "'이기적인 욕심을 채워라'"},
+  {"english": "Selfish.", "korean": "이기적인 짓"},
+  {"english": "Yes.", "korean": "그렇습니다"},
+  {"english": "Depriving that child of a family.", "korean": "그 자식에게서
+가족을 빼앗고"},
+  {"english": "Of a father.", "korean": "아비를 빼앗는 짓이죠"},
+  {"english": "An assault on our castle. The institution of manhood.", "korean": "우리의 산성인 가부장제를
+공격하는 짓입니다"},
+  {"english": "My own mother made that selfish choice with me.", "korean": "제 어머니도 똑같이
+이기적인 선택을 했죠"},
+  {"english": "And I curse her selfish heart for it. Every day of my life.", "korean": "저는 그 이기심을
+평생 저주합니다"},
+  {"english": "Putting her needs and wants before the family God intended.", "korean": "주께서 주신 가정보다
+욕구를 우선하다니"},
+  {"english": "I am enough!", "korean": "'나만 좋으면 돼!'"},
+  {"english": "Me!", "korean": "'나만!'"},
+  {"english": "Selfish, harlot heart, you are not.", "korean": "음탕하고 이기적인
+마음이 아니라고?"},
+  {"english": "Might as well beat that child.", "korean": "차라리 자식을 패고"},
+  {"english": "Yes, might as well starve that child.", "korean": "굶겨 죽이는 게
+낫습니다"},
+  {"english": "Defy the family that the Lord intended.", "korean": "주님께서 주신
+가정을 부정하고"},
+  {"english": "And watch your child burn beneath that burden.", "korean": "자식이 그 짐에
+짓눌리는 걸 보십시오"},
+  {"english": "This is not the true church.", "korean": "진정한 교회의
+모습이 아니에요"},
+  {"english": "You ask even the most hardcore of those in the pews,", "korean": "골수 신자들에게
+묻는다 해도"},
+  {"english": "they'll say, no, of course this is not what they believe.", "korean": "종교적으로는
+지나치다 할 거예요"},
+  {"english": "It's Wicks being Wicks, pushing it too far.", "korean": "'윅스가 윅스했다'면서"},
+  {"english": "And what he's pushing for every time is a walkout.", "korean": "누가 자리를 박차고
+나가길 기다리는 거예요"},
+  {"english": "Why does he do this?", "korean": "왜 그러냐고요?"},
+  {"english": "Because when that person walks out, everyone watches.", "korean": "누가 박차고 나가면
+모두가 쳐다보거든요"},
+  {"english": "And even if in the light of day it's indefensible,", "korean": "머리로는 윅스가
+심했단 걸 알지만"},
+  {"english": "deep down in the dark, it scratches an itch.", "korean": "마음 깊은 곳에선
+은밀한 만족감을 느끼죠"},
+  {"english": "And by staying put in that pew, a side is taken.", "korean": "자리에 남기만 해도
+편이 결정되는 겁니다"},
+  {"english": "Wicks' side.", "korean": "윅스의 편"},
+  {"english": "Testing tolerances, tapping deep poisoned wells,", "korean": "인내심을 시험하고
+내면의 어둠을 건드리고"},
+  {"english": "hardening, binding with complicity.", "korean": "담금질하면서
+공범으로 묶는 거예요"},
+  {"english": "…for a two-run homer and that brings the Cubs…", "korean": "2점 홈런으로 컵스가…"},
+  {"english": "So I try to offer a counterbalance.", "korean": "그래서 균형을
+잡아보려 했죠"},
+  {"english": "Okay, welcome to our first Father Jud prayer group.", "korean": "저의 첫 기도 모임에
+잘 오셨어요"},
+  {"english": "Um, thank you all for being here.", "korean": "와주셔서 감사해요"},
+  {"english": "And this is all about breaking down walls", "korean": "이 모임의 목적은
+벽을 허무는 거예요"},
+  {"english": "between us and Christ,", "korean": "우리와 그리스도
+사이에 놓인 벽"},
+  {"english": "us and each other, us and the world.", "korean": "우리 사이에
+우리와 세상 사이에"},
+  {"english": "When I was 17,", "korean": "전 17살 때"},
+  {"english": "I was a boxer", "korean": "복서였어요"},
+  {"english": "and I… I… killed a man in the ring.", "korean": "저는 링에서
+사람을 죽였죠"},
+  {"english": "I built up so many walls of…", "korean": "그때 수많은 벽을
+세웠어요"},
+  {"english": "of anger, addiction, violence.", "korean": "분노, 중독, 폭력의 벽"},
+  {"english": "It was only when I felt safe enough to…", "korean": "제가 안식을 찾고"},
+  {"english": "to put my dukes down, open my arms,", "korean": "주먹을 내린 채
+마음을 열고"},
+  {"english": "um, confess my deepest sin.", "korean": "제 깊은 죄를
+고백했던 날이"},
+  {"english": "That was the day that Christ saved my life.", "korean": "그리스도께서 제 삶을
+구원하신 날이에요"},
+  {"english": "It… He didn't… He didn't transform me.", "korean": "저를 바꾸신 게 아니라"},
+  {"english": "He sustains me every day.", "korean": "매일 같이
+저를 붙들어 주시죠"},
+  {"english": "That's daily bread, right?", "korean": "일용할 양식처럼"},
+  {"english": "I think that's what the church should be.", "korean": "성당은 그래야 해요"},
+  {"english": "That's what I want this church to be, for me", "korean": "이 성당이 그랬으면 해요
+저를 위해서도"},
+  {"english": "and for all of you.", "korean": "여러분을 위해서도"},
+  {"english": "So…", "korean": "그런데…"},
+  {"english": "Monsignor Wicks isn't coming?", "korean": "몬시뇰 윅스는
+안 오시나요?"},
+  {"english": "No, but…", "korean": "네, 하지만…"},
+  {"english": "No.", "korean": "네"},
+  {"english": "So, I thought we could just talk and start sharing and--", "korean": "그러니까 부담 없이
+교제하시고…"},
+  {"english": "But he knows that we're doing these?", "korean": "이거 하는 건
+알고 계시죠?"},
+  {"english": "Sure, of course. Of course, I'll tell him.", "korean": "그럼요, 그럼요
+말씀드릴 거예요"},
+  {"english": "I just… I wanted us to connect and, uh…", "korean": "저는 유대를 쌓고…"},
+  {"english": "You'll tell him? You'll… You'll tell him?", "korean": "말씀드릴 거라고요?"},
+  {"english": "Contraction of the simple future tense meaning you haven't yet", "korean": "미래형 시제를 썼으면
+말씀 안 드렸다는…"},
+  {"english": "told him?", "korean": "얘긴데?"},
+  {"english": "Why wouldn't you tell him?", "korean": "왜 말씀 안 드려요?"},
+  {"english": "-This feels kind of weird. -Okay, guys.", "korean": "- 좀 그렇잖아요
+- 여러분"},
+  {"english": "This is a prayer meeting. It's… it's not a secret or anything.", "korean": "이건 기도 모임이지
+비밀 같은 게 아니에요"},
+  {"english": "-Well, it's a secret prayer meeting. -No.", "korean": "- 비밀 기도 모임이잖아요
+- 아니에요"},
+  {"english": "That's literally what it is.", "korean": "말 그대로 그거예요"},
+  {"english": "I just texted the Monsignor.", "korean": "방금 몬시뇰께
+문자 보냈어요"},
+  {"english": "Great, so… it isn't a secret anymore.", "korean": "잘됐네요
+이제 비밀 아니군요"},
+  {"english": "Now, if we could get back to breaking down those walls through Christ's love--", "korean": "다시 그리스도의 사랑과
+우리 사이의 벽을…"},
+  {"english": "-He says, \"What the holy heck?\" -Oh.", "korean": "답장 왔네요
+'망할, 뭐가 어째?'"},
+  {"english": "-Jeez. -I'm… I'm sorry. Father,", "korean": "- 이런…
+- 죄송해요, 신부님"},
+  {"english": "I came because I thought this was an official church function.", "korean": "공식 집회인 줄
+알고 온 거예요"},
+  {"english": "Only he didn't use the word \"heck\".", "korean": "'망할'은
+내가 순화한 거예요"},
+  {"english": "Okay, thank you, Martha. This is a church function, Vera.", "korean": "고마워요, 마사
+이건 성당 모임이에요"},
+  {"english": "It's at a church. It's with me. It's official.", "korean": "여긴 성당이고
+제가 있으니 공식이죠"},
+  {"english": "-Um… -Or \"holy\".", "korean": "- '뭐가 어째'도
+- 봐도 돼요?"},
+  {"english": "-Show… Can I see that? -I think I should go.", "korean": "- '뭐가 어째'도
+- 봐도 돼요? 전 가볼게요"},
+  {"english": "-Okay. -Bye.", "korean": "- 그러시죠
+- 갈게요"},
+  {"english": "-Thank you. Uh, Cyrus? -Yeah.", "korean": "- 감사해요, 싸이러스?
+- 응"},
+  {"english": "Yeah, sorry, Father. I don't want to piss him off.", "korean": "죄송해요, 신부님
+화내실까 봐 좀 그래요"},
+  {"english": "Nice try, guy.", "korean": "시도는 좋았어요"},
+  {"english": "Thanks, Doc.", "korean": "감사해요, 선생님"},
+  {"english": "I'm probably gonna post this tomorrow. Can I tag you?", "korean": "내일 포스팅할 건데
+태그해도 돼요?"},
+  {"english": "I'd prefer you didn't.", "korean": "안 하면 좋겠어요"},
+  {"english": "I probably will anyway.", "korean": "아마 할 거예요"},
+  {"english": "I know.", "korean": "알아요"},
+  {"english": "I'm so sorry your little coup failed this afternoon, Father.", "korean": "쿠데타 실패해서
+속상하시겠어요"},
+  {"english": "My coup? Martha, really?", "korean": "쿠데타라고요?"},
+  {"english": "If we want to pray or need to confess something,", "korean": "우린 기도든 고해든
+하고 싶으면"},
+  {"english": "we can do it with Monsignor Wicks.", "korean": "몬시뇰 윅스와
+하면 돼요"},
+  {"english": "Can you? 'Cause you all seem scared to death of the guy.", "korean": "그래요? 다들 그분한테
+벌벌 떨잖아요"},
+  {"english": "Could you walk into that church of your own free will", "korean": "두려움 없이
+자유의지로 성당에 가서"},
+  {"english": "and confess your deepest sin to Wicks, Martha, without fear?", "korean": "내밀한 죄를 윅스에게
+고해할 수 있어요?"},
+  {"english": "'Cause… 'cause if not, this whole place is a whitewashed tomb.", "korean": "못 하면 여기는
+'회칠한 무덤'이라고요"},
+  {"english": "Yes, I could.", "korean": "네, 할 수 있어요"},
+  {"english": "Well,", "korean": "그럼…"},
+  {"english": "good!", "korean": "잘됐네요!"},
+  {"english": "Holy Week, the week of special services leading up to Easter.", "korean": "주님 부활 대축일 전주
+성주간이었어요"},
+  {"english": "It was on Palm Sunday that I finally broke.", "korean": "제가 폭발한 건
+성지 주일이었죠"},
+  {"english": "And then, uh… twice in the shower this week", "korean": "이번 주엔 샤워 중에
+두 번 했어"},
+  {"english": "doing that thing I told you about where I hold my hand upside down?", "korean": "손 거꾸로 잡는 방식
+전에 말했었지?"},
+  {"english": "Five Our Fathers, five Hail Marys.", "korean": "주님의 기도 다섯 번
+성모송 다섯 번 바치세요"},
+  {"english": "Well, we're at nine months now, Jud.", "korean": "자네도 9개월째군"},
+  {"english": "How are you enjoying it here? Are you breaking down some… walls?", "korean": "여기 생활 어때?
+벽 좀 허물고 있나?"},
+  {"english": "Bless me, Father, for I have sinned. It's been a week since my last confession.", "korean": "성부와 성자와 성령의
+이름으로 아멘 고해한 지
+1주일 됐습니다"},
+  {"english": "I betrayed a fellow priest's privacy.", "korean": "동료 사제의 사생활을
+침범했습니다"},
+  {"english": "I know that Martha keeps her medical bills filed in the office, so…", "korean": "마사가 보관 중인
+진료 청구서들을…"},
+  {"english": "I went through them.", "korean": "좀 뒤져봤어요"},
+  {"english": "And I learned you had a radical prostatectomy five years ago,", "korean": "몬시뇰께선 5년 전
+전립선 절제술을 받아"},
+  {"english": "making you physically incapable of an erection.", "korean": "발기 불가능하단 걸
+알게 됐어요"},
+  {"english": "I can handle whatever this is.", "korean": "이런 장난은
+감당할 수 있어요"},
+  {"english": "For the past nine months, I've seen the way you tend this flock,", "korean": "근데 9개월째 보지만
+신자를 대하는 방식은"},
+  {"english": "and I don't like it.", "korean": "마음에 안 들어요"},
+  {"english": "You don't like it?", "korean": "맘에 안 들어?"},
+  {"english": "No, Monsignor, I don't.", "korean": "네, 몬시뇰"},
+  {"english": "Nat Sharp.", "korean": "냇 샤프"},
+  {"english": "Man needs to forgive and start living his life.", "korean": "전처를 용서하고
+새출발해야 하는데"},
+  {"english": "And Christ's love should be a launching pad for that, and instead,", "korean": "그리스도의 사랑이
+발판도 못 되고"},
+  {"english": "he's just, every day,", "korean": "전처와 여성에 대한
+반감과 증오를"},
+  {"english": "getting more and more angry and bitter against his ex-wife,", "korean": "전처와 여성에 대한
+반감과 증오를 매일 같이
+부추기고 있잖아요"},
+  {"english": "against women.", "korean": "매일 같이
+부추기고 있잖아요"},
+  {"english": "It's bad. And Lee, he's a storyteller.", "korean": "비극이죠 그리고 리는
+이야기꾼이에요"},
+  {"english": "And it's like his superpower has been turned against him.", "korean": "근데 자기 초능력이
+오히려 독이 됐어요"},
+  {"english": "The only story he tells is, \"The world is out to get me.", "korean": "온 세상이 적이라는
+이야기만 한다고요"},
+  {"english": "He was brilliant funny, and smart and respected,", "korean": "총명하고 재밌고
+존경받던 사람이"},
+  {"english": "and now he's just spinning out and angry all the time, paranoid.", "korean": "이젠 완전히 망가져서
+분노하고 의심만 해요"},
+  {"english": "Did you know he literally built a moat around his house?", "korean": "집 주변에 해자를
+파 놓은 거 아세요?"},
+  {"english": "Really?", "korean": "정말?"},
+  {"english": "I mean, it's mostly symbolic, but yeah.", "korean": "상징적인 해자지만
+진짜 있어요"},
+  {"english": "And Simone, I'm sorry, Monsignor,", "korean": "그리고 시몬은…
+정말 죄송하지만"},
+  {"english": "but I'm afraid you've taken advantage of her.", "korean": "몬시뇰께서
+이용하고 계시잖아요"},
+  {"english": "I've seen the donation numbers.", "korean": "헌금 액수를 봤어요"},
+  {"english": "I know how much she's giving, and the past few months, she's basically supporting this place.", "korean": "사실상 시몬이 몇 달째
+여길 먹여 살렸어요"},
+  {"english": "And yes, I believe in the possibility of miracles through Christ,", "korean": "저도 그리스도를 통한
+기적의 가능성을 믿지만"},
+  {"english": "but what you're giving her is not that.", "korean": "이런 행동은
+그것과 다릅니다"},
+  {"english": "It's transactional, through you,", "korean": "몬시뇰을 통한
+거래일 뿐이죠"},
+  {"english": "and God help you, it makes her feel betrayed again.", "korean": "또 다른 배신감을
+안겨주는 짓이라고요"},
+  {"english": "God help me. Anything else?", "korean": "어이가 없군, 더 있나?"},
+  {"english": "Yeah, why not? Cy Draven.", "korean": "왜 없겠어요?
+싸이 드레이븐"},
+  {"english": "Doesn't this new YouTube stuff he's doing worry you?", "korean": "그 친구 유튜브
+걱정 안 되세요?"},
+  {"english": "Every week now, he takes clips from what you say in Mass", "korean": "매주 미사 때 들은
+강론을 가져다"},
+  {"english": "and plugs them into his political rants. He's co-opting, and honestly,", "korean": "자기 정치 선동
+영상을 만들어요 몬시뇰을 이용하는 거고"},
+  {"english": "I think misrepresenting the church in a dangerous way.", "korean": "성당을 위험한 방식으로
+왜곡하는 거예요"},
+  {"english": "When was the last time a new person lasted more than one Sunday?", "korean": "새 신자가 한 주 넘게
+버틴 적이 있어요?"},
+  {"english": "Word's gotten out.", "korean": "소문이 난 거예요"},
+  {"english": "Every week now, it's just this… this hardened cyst of regulars,", "korean": "매주 고정 신자들이
+종양처럼 굳어만 가고"},
+  {"english": "and it seems like you're intentionally keeping them angry and afraid.", "korean": "몬시뇰께서 분노와 두려움을
+일부러 심는 것 같아요"},
+  {"english": "Is that how Christ led his flock?", "korean": "그리스도께서 양 떼를
+그렇게 이끄셨나요?"},
+  {"english": "Is that what we're supposed to do?", "korean": "우리의 의무가
+이런 거예요?"},
+  {"english": "Right now, you're angry. You should be.", "korean": "이제야 분노하는군
+그래야지"},
+  {"english": "It'd be dangerous if you weren't. I'd see you're helpless,", "korean": "안 그랬으면 위험했어
+가망 없다 봤으면"},
+  {"english": "and I'd do it again and again.", "korean": "내가 몇 번이고
+이랬을 테니까"},
+  {"english": "I'm the world. You're the church.", "korean": "내가 세상이고
+자네는 성당이야"},
+  {"english": "Stay there. Stay there. Stay.", "korean": "가만있어, 가만히!"},
+  {"english": "Aha. Good. Right. Yes.", "korean": "좋아, 그렇지!"},
+  {"english": "Anger. Anger lets us fight back, take back the ground we've lost.", "korean": "분노해야 잃은 땅을
+되찾을 수 있어"},
+  {"english": "And we've lost so much ground.", "korean": "우린 너무 많은
+땅을 잃었어"},
+  {"english": "And now you're afraid.", "korean": "이제 두려워하는군"},
+  {"english": "Look at those bare-knuckle instincts coming back. Good!", "korean": "주먹을 쥐는 본능이
+돌아왔으니 됐어!"},
+  {"english": "You're afraid I'm gonna come at you again.", "korean": "내가 또 달려들면
+두려워하겠지만"},
+  {"english": "But you're protecting yourself.", "korean": "방어를 하고 있어"},
+  {"english": "Because the world wants to destroy us.", "korean": "세상은 우리를
+파멸시키려 하기에"},
+  {"english": "Your version of love and forgiveness is a sop.", "korean": "자네 버전의 사랑과 용서는
+쓸모가 없어"},
+  {"english": "It's going along to get along with modernity,", "korean": "이 더러운 세상의
+비위를 맞추려고"},
+  {"english": "not wanting to offend this garbage world.", "korean": "그저 좋은 게 좋다
+넘기고 있지"},
+  {"english": "Meanwhile, they destroy us.", "korean": "그러는 동안
+세상은 우릴 파멸시켜"},
+  {"english": "Feminist Marxist whores. Bit by bit, they do.", "korean": "페미니스트 마르크스주의
+창녀들이 차츰차츰"},
+  {"english": "But I carry my burden. I hold the line.", "korean": "하지만 난 짐을 지고
+방어선을 지키지"},
+  {"english": "And you?", "korean": "자네는 뭐야?"},
+  {"english": "You simpering child from Albany?", "korean": "올버니에서 온
+히죽대는 꼬맹이?"},
+  {"english": "Are you gonna get angry", "korean": "자네도 분노하고"},
+  {"english": "and fight?", "korean": "싸울 건가?"},
+  {"english": "You're poisoning this church.", "korean": "당신은 이 성당을
+병들게 하고 있어"},
+  {"english": "And I'll do whatever it takes to save it.", "korean": "무슨 짓을 해서라도
+성당을 구하겠어"},
+  {"english": "To cut you out like a cancer.", "korean": "당신을 종양처럼
+잘라내고"},
+  {"english": "Five Our Fathers, five Hail Marys.", "korean": "주님의 기도 다섯 번
+성모송 다섯 번 바치게"},
+  {"english": "Christ, you didn't give up on me.", "korean": "주님께서 저를
+포기하지 않으셨듯이"},
+  {"english": "I'm not giving up on this church.", "korean": "저도 이 성당을
+포기하지 않겠습니다"},
+  {"english": "But he was one step ahead of me.", "korean": "하지만 그 사람은
+선수를 쳤어요"},
+  {"english": "Father Jud's prayer meeting?", "korean": "주드 신부의 기도 모임?"},
+  {"english": "I have kept this church. I have fortified it with the truth of God.", "korean": "내가 주님의 진실로
+이 성당을 지켰거늘"},
+  {"english": "And now the betrayal to find my authority", "korean": "내 권위를 배신하고"},
+  {"english": "and faith and life itself challenged,", "korean": "신앙을 배신하고
+내 삶에 도전하다니"},
+  {"english": "and from inside my own sanctuary.", "korean": "그것도 내 성역에서!"},
+  {"english": "Get out!", "korean": "꺼져!"},
+  {"english": "Wicks' final move.", "korean": "윅스의 마지막 수는"},
+  {"english": "Open war against me.", "korean": "저에 대한
+선전포고였어요"},
+  {"english": "I got pretty toasty.", "korean": "전 만취해 있었죠"},
+  {"english": "The world's a wolf. You devil.", "korean": "세상은 늑대야
+이 악마야"},
+  {"english": "You devil wolf.", "korean": "악마 늑대"},
+  {"english": "You're a devil wolf.", "korean": "넌 악마 늑대야"},
+  {"english": "Shit.", "korean": "젠장"},
+  {"english": "-Oh! Nikolai, I'm sorry. I broke that… -No, no, no. Don't worry about it.", "korean": "- 니콜라이, 죄송해요
+- 아뇨, 괜찮아요"},
+  {"english": "-…with my hand. -They're junk lamps. They're junk lamps.", "korean": "- 손으로…
+- 고물 램프인걸요"},
+  {"english": "-Come on. Hey, are you good to drive? -Yeah.", "korean": "- 운전할 수 있겠어요?
+- 네"},
+  {"english": "Are you sure?", "korean": "괜찮겠어요?"},
+  {"english": "Hey!", "korean": "어이!"},
+  {"english": "Who's there?", "korean": "누구요?"},
+  {"english": "Oh, shit.", "korean": "젠장할"},
+  {"english": "And that brings us to Good Friday.", "korean": "그리고 마침내
+성금요일이 찾아왔죠"},
+  {"english": "Here we go.", "korean": "시작이에요"},
+  {"english": "It was a 3:00 p.m. service.", "korean": "3시 예식이었어요"},
+  {"english": "Just the regulars.", "korean": "고정 신자들뿐이었죠"},
+  {"english": "There was a strange tension in the air.", "korean": "묘한 긴장감이 흘렀어요"},
+  {"english": "I can't recall the homily, but it felt different.", "korean": "강론은 기억 안 나지만
+평소와 달랐죠"},
+  {"english": "The anger felt less calculated.", "korean": "분노가 덜 정제됐고"},
+  {"english": "More unhinged.", "korean": "더 불안정했어요"},
+  {"english": "As always, after the homily, Wicks was spent,", "korean": "평소처럼 강론 후엔
+기진맥진해서"},
+  {"english": "emotionally and physically, and needed some time to recover.", "korean": "심신을 소진한 상태라
+회복할 시간이 필요했죠"},
+  {"english": "He would duck into the small storage closet", "korean": "제단 옆 창고로
+몸을 숨기고"},
+  {"english": "just to the side of the sanctuary so he'd be out of sight.", "korean": "신자들 시선 밖으로
+나가 있곤 했어요"},
+  {"english": "He'd fortify himself, and I would continue the service", "korean": "기력을 회복할 동안
+저는 예식을 계속하며"},
+  {"english": "until he felt strong enough to rejoin and take over.", "korean": "윅스가 돌아올 때까지
+기다렸어요"},
+  {"english": "Behold the wood of the cross", "korean": "보라, 십자 나무"},
+  {"english": "On which hung The salvation of the world", "korean": "여기 세상 구원이
+달렸네"},
+  {"english": "Monsignor?", "korean": "몬시뇰?"},
+  {"english": "What's wrong?", "korean": "왜 그래요?"},
+  {"english": "Jefferson?", "korean": "제퍼슨?"},
+  {"english": "Jud.", "korean": "주드"},
+  {"english": "There's something in his back.", "korean": "등에 뭔가 있어요"},
+  {"english": "Wait. Don't touch it.", "korean": "잠깐, 만지지 마요"},
+  {"english": "Don't… don't touch anything.", "korean": "아무것도 만지지 마요"},
+  {"english": "Satan! Satan struck him down!", "korean": "사탄이다!
+사탄이 죽인 거야!"},
+  {"english": "-The devil… Satan… -Martha.", "korean": "- 저 악마… 사탄이…
+- 마사"},
+  {"english": "-…struck him down! -Oh, no.", "korean": "- 죽인 거야!
+- 이런"},
+  {"english": "Martha! Please.", "korean": "마사! 진정하세요"},
+  {"english": "The ambulance took just five minutes to arrive.", "korean": "5분 만에
+구급차가 왔어요"},
+  {"english": "Wicks was pronounced dead on the scene.", "korean": "윅스는 현장에서
+사망 선고됐어요"},
+  {"english": "When I joined the others outside, the police were just arriving.", "korean": "바깥의 신자들에게 가보니
+경찰이 왔더군요"},
+  {"english": "The devil will not take that man.", "korean": "악마가 저분을
+데려가진 못해"},
+  {"english": "He will rise again in the glory of the Lord.", "korean": "주님의 영광 속에
+부활하실 거야"},
+  {"english": "This was an insane event for a tiny town,", "korean": "작은 마을치곤
+엄청난 사건이라서"},
+  {"english": "and poor Geraldine, the local chief, was thrown in headlong.", "korean": "제럴딘 경찰서장은
+아주 난처해졌죠"},
+  {"english": "Christ.", "korean": "주여"},
+  {"english": "Hours of questioning all through the day Saturday", "korean": "토요일 내내
+신문이 이어졌고"},
+  {"english": "-until finally… -You're the only one on stage", "korean": "마침내… 사건 당시 제단엔
+신부님만 계셨고"},
+  {"english": "with the Monsignor at the time of his killing.", "korean": "사건 당시 제단엔
+신부님만 계셨고"},
+  {"english": "And you had prior possession of the wolf-head figurine attached to the murder weapon.", "korean": "흉기인 늑대 두상도
+사전에 갖고 계셨죠"},
+  {"english": "And you're the only one at that church who hated his guts.", "korean": "성당에 앙심이 있는
+유일한 사람이고요"},
+  {"english": "I… I don't hate any guts.", "korean": "앙심 없어요"},
+  {"english": "But it's literally impossible for anyone to have done this, so I don't…", "korean": "근데 이럴 사람이
+진짜 아무도 없어서…"},
+  {"english": "Oh, I don't know what this is.", "korean": "뭔지 모르겠네요"},
+  {"english": "All right. Father, why don't you go get some rest?", "korean": "좋아요
+일단 가서 쉬세요"},
+  {"english": "But I should warn you before you walk out of here, the town is talking.", "korean": "미리 말씀드리지만
+마을이 시끄러워요"},
+  {"english": "Cy Draven put this up on his YouTube this morning.", "korean": "싸이가 유튜브에
+이걸 올렸거든요"},
+  {"english": "…poisoning this church.", "korean": "병들게 하고 있어"},
+  {"english": "And I'll do whatever it takes to save it.", "korean": "무슨 짓을 해서라도
+성당을 구하겠어"},
+  {"english": "To cut you out like a cancer.", "korean": "당신을 종양처럼
+잘라내고"},
+  {"english": "It's been reposted.", "korean": "공유되고 있어요"},
+  {"english": "Quite a bit.", "korean": "엄청 많이"},
+  {"english": "I turned on my phone for two minutes, and that was a mistake.", "korean": "핸드폰을 2분 켰는데
+그게 실수였어요"},
+  {"english": "A flood of messages to the killer priest.", "korean": "살인자 신부라는
+문자가 쏟아졌죠"},
+  {"english": "But I wasn't thinking about getting arrested or defrocked.", "korean": "하지만 사제직 박탈이나
+구속 생각은커녕"},
+  {"english": "I was thinking Wicks had won.", "korean": "윅스에게 졌다는
+생각만 들었어요"},
+  {"english": "Because in the part of my soul that cannot lie to Christ,", "korean": "그리스도와 저 자신
+그리고 당신 앞에"},
+  {"english": "or myself, or you…", "korean": "솔직히 말하자면…"},
+  {"english": "…I was happy the old man was dead.", "korean": "그 노인네가 죽은 게
+기뻤으니까요"},
+  {"english": "Jesus.", "korean": "예수님"},
+  {"english": "Help me.", "korean": "도와주십시오"},
+  {"english": "Show me the way through this, please.", "korean": "헤쳐 나갈 방법을
+보여주십시오"},
+  {"english": "Hello?", "korean": "계십니까?"},
+  {"english": "Oh, I'm sorry. Um…", "korean": "죄송합니다"},
+  {"english": "Are you open?", "korean": "여신 건가요?"},
+  {"english": "Always.", "korean": "늘 열려 있죠"},
+  {"english": "You all right?", "korean": "괜찮으세요?"},
+  {"english": "Yeah. Uh-huh. Sorry.", "korean": "네, 죄송해요"},
+  {"english": "-Uh, there's no Easter Mass. I'm sorry. -Oh, I'm…", "korean": "- 대축일 미사는 없지만…
+- 저는…"},
+  {"english": "-You're welcome. Come in. Come in. -Thank you. Thank you.", "korean": "- 들어오세요
+- 감사합니다"},
+  {"english": "I don't want to take you away from your priestly duties now, do I?", "korean": "혹시 제가 성무를
+방해하는 건 아니겠죠?"},
+  {"english": "Well… Isn't this something?", "korean": "참 근사하군요"},
+  {"english": "Right?", "korean": "그렇죠?"},
+  {"english": "It's… hard to be in here and not feel His presence.", "korean": "그분의 존재가
+느껴지는 곳이죠"},
+  {"english": "Whose?", "korean": "누구요?"},
+  {"english": "Oh. God… Oh. Yeah.", "korean": "아, 하느님이요"},
+  {"english": "-Yeah. -You're not a Catholic.", "korean": "- 네
+- 가톨릭이 아니시군요"},
+  {"english": "No, very much not, no.", "korean": "전혀 아닙니다"},
+  {"english": "Proud heretic.", "korean": "자랑스러운 이교도랍니다"},
+  {"english": "I kneel at the altar of the rational.", "korean": "이성의 제단 앞에
+무릎 꿇는 사람이죠"},
+  {"english": "Uh-huh. You weren't raised in the faith?", "korean": "신앙 안에서
+자라진 않으셨나요?"},
+  {"english": "My mother is… was, uh,", "korean": "어머니께선 생전에…"},
+  {"english": "very, very religious, you know.", "korean": "아주 독실하셨죠"},
+  {"english": "-Were you close with her? -No.", "korean": "- 가까우셨나요?
+- 아뇨"},
+  {"english": "When I was a boy, we, um… But it's…", "korean": "제가 어릴 땐…"},
+  {"english": "-Complicated. Family. -It's complicated.", "korean": "- 가족은 복잡하죠
+- 복잡해요"},
+  {"english": "Yeah. That's right.", "korean": "네, 맞아요"},
+  {"english": "How does all this make you feel?", "korean": "보시니까
+어떤 기분이 드세요?"},
+  {"english": "How does it make me feel?", "korean": "어떤 기분이 드냐고요?"},
+  {"english": "Truthfully?", "korean": "솔직하게?"},
+  {"english": "Sure.", "korean": "네"},
+  {"english": "Well, the architecture, that interests me.", "korean": "건축 양식은 흥미롭군요"},
+  {"english": "I feel the grandeur, the… the mystery,", "korean": "웅장하고 신비롭고"},
+  {"english": "the intended emotional effect. It's…", "korean": "감정을 자극하려는
+의도가 읽히고…"},
+  {"english": "And it's like someone has shone a story at me that I do not believe.", "korean": "제가 믿지도 않는 얘기를
+들이미는 기분이에요"},
+  {"english": "It's built upon the empty promise of a child's fairy tale", "korean": "애들 동화 같은
+헛된 약속 위에"},
+  {"english": "filled with malevolence and misogyny and homophobia", "korean": "악의와 여성 혐오와
+동성애 혐오를 자행하고"},
+  {"english": "and its justified untold acts of violence and cruelty", "korean": "수많은 폭력과 잔혹함을
+정당화하면서"},
+  {"english": "while all the while, and still, hiding its own shameful acts.", "korean": "자신들의 과오는
+숨기고 있는 곳이죠"},
+  {"english": "So like an ornery mule kicking back,", "korean": "고약한 노새가 뒷발질하듯이"},
+  {"english": "I want to pick it apart and pop its perfidious bubble of belief", "korean": "기만적인 믿음의 거품을
+터뜨려 파헤친 후에"},
+  {"english": "and get to a truth I can swallow without choking.", "korean": "제가 소화할 수 있는
+진실에 도달하고 싶군요"},
+  {"english": "The rafter details are very fine, though. It's…", "korean": "그래도 지붕 들보의
+디테일은 훌륭하네요"},
+  {"english": "Listen… you want to kick me out, you go right ahead.", "korean": "쫓아내고 싶으시면
+그래도 됩니다"},
+  {"english": "No, no.", "korean": "아뇨"},
+  {"english": "You're being honest, it's good.", "korean": "정직한 건 좋은 거죠"},
+  {"english": "Telling the truth can be a bitter herb.", "korean": "좋은 약이
+입에는 쓸 때가 있으니까요"},
+  {"english": "Now, I suspect you can't always be honest with your parishioners.", "korean": "신부님은 신자들에게
+늘 정직할 순 없겠죠?"},
+  {"english": "You can always be honest by not saying the unhonest part.", "korean": "부정직한 부분만
+말 안 하면 되죠"},
+  {"english": "Yeah.", "korean": "그렇군요"},
+  {"english": "You're right. It's storytelling.", "korean": "맞는 말씀이에요
+이야기가 기반이죠"},
+  {"english": "And this church, it's… it's not medieval. We're in New York.", "korean": "그리고 중세 성당도 아니고
+현대 뉴욕이잖아요"},
+  {"english": "It's neo-Gothic 19th century.", "korean": "이건 19세기
+고딕 부흥 양식이에요"},
+  {"english": "It has more in common with Disneyland than Notre-Dame…", "korean": "노트르담보다는
+디즈니랜드에 가깝죠"},
+  {"english": "…and the rites and rituals", "korean": "의식이나 예법…"},
+  {"english": "and costumes, all of it.", "korean": "복장까지 전부"},
+  {"english": "It's storytelling.", "korean": "결국은 이야기죠"},
+  {"english": "You're right.", "korean": "맞아요"},
+  {"english": "I guess the question is", "korean": "중요한 질문은 이거죠"},
+  {"english": "do these stories convince us of a lie?", "korean": "이 이야기들은
+우릴 속이려 드는가?"},
+  {"english": "Or do they resonate with something deep inside us that's profoundly true?", "korean": "아니면 내면의 진실과
+공명하는가?"},
+  {"english": "That we can't express any other way…", "korean": "이야기라는 방식 말고는…"},
+  {"english": "except storytelling.", "korean": "표현 못 하는 진실과"},
+  {"english": "Touché. Padre.", "korean": "한 방 먹었군요, 신부님"},
+  {"english": "-Son. -I'm sorry.", "korean": "- 신부님
+- 죄송해요"},
+  {"english": "I just…", "korean": "그저…"},
+  {"english": "I just felt like a priest again,", "korean": "다시 사제가 된
+기분이 들어서요"},
+  {"english": "and now I'm gonna lose that and…", "korean": "이제 사제직도 잃고"},
+  {"english": "and lose my purpose and I'm frightened, I…", "korean": "존재의 이유를 잃을까
+겁도 나고…"},
+  {"english": "I don't know how I'll live.", "korean": "어떻게 살지 모르겠어요"},
+  {"english": "Blanc!", "korean": "블랑!"},
+  {"english": "Hey! You found him! Is he…", "korean": "벌써 만나셨네, 혹시…"},
+  {"english": "Who are you?", "korean": "누구세요?"},
+  {"english": "I probably should have led with this.", "korean": "먼저 말씀드렸어야 하는데"},
+  {"english": "My name is Benoit Blanc. I'm a detective.", "korean": "브누아 블랑입니다
+탐정이죠"},
+  {"english": "I've taken an interest in the murder of Jefferson Wicks.", "korean": "제퍼슨 윅스 살인 사건에
+관심이 생겨서요"},
+  {"english": "You're a detective, so you're with the police?", "korean": "탐정이시면
+경찰 소속이에요?"},
+  {"english": "No, no. I work in a private capacity.", "korean": "아뇨, 사설탐정이에요"},
+  {"english": "Everyone thinks I did it. I didn't do it.", "korean": "다들 절 의심하는데
+전 안 그랬어요"},
+  {"english": "But in my heart maybe I did,", "korean": "하지만 심정으로는
+제 짓인 것 같고"},
+  {"english": "and the way it happened was some kind of miracle.", "korean": "무슨 기적처럼
+느껴지기도 해요"},
+  {"english": "And…", "korean": "그리고…"},
+  {"english": "I don't know. I'm lost. I don't know.", "korean": "모르겠어요
+그냥 막막해요"},
+  {"english": "Would you allow me to help you?", "korean": "도와드려도 될까요?"},
+  {"english": "What?", "korean": "네?"},
+  {"english": "Your lips are cracked with dehydration.", "korean": "입술이 다 말라서
+갈라졌어요"},
+  {"english": "You haven't slept all night.", "korean": "밤새 못 잤군요"},
+  {"english": "You spent it out of doors,", "korean": "바짓단을 보니"},
+  {"english": "by the state of your pant legs, on your knees in prayer.", "korean": "밖에서 무릎 꿇고
+기도하신 것 같네요"},
+  {"english": "What I see is not a guilty man in torment,", "korean": "제 눈엔 고통스러워하는
+죄인이 아니라"},
+  {"english": "but an innocent man tormented by guilt.", "korean": "죄의식에 시달리는
+무고한 자가 보입니다"},
+  {"english": "Let me help you.", "korean": "돕게 해주세요"},
+  {"english": "How?", "korean": "어떻게요?"},
+  {"english": "This was dressed as a miracle.", "korean": "기적의 옷을
+입었을 뿐이지"},
+  {"english": "It's just a murder and I solve murders.", "korean": "그저 살인 사건이고
+전 살인 사건을 풉니다"},
+  {"english": "Wait… Were you", "korean": "잠깐만요, 설마…"},
+  {"english": "the Kentucky Derby thing with the murder and the guy that they caught", "korean": "켄터키 더비 살인 사건
+해결하신 분이세요?"},
+  {"english": "-with the photo-finish camera? -Yeah.", "korean": "- 그 사진 판독기로
+- 네"},
+  {"english": "So you're…", "korean": "그럼…"},
+  {"english": "You were on The View.", "korean": "'더 뷰'에도 나오셨잖아요"},
+  {"english": "-Yeah. -What are you doing here?", "korean": "- 네
+- 여긴 어쩐 일이세요?"},
+  {"english": "I need to come up to speed rapidly on the events of that Good Friday service", "korean": "성금요일 예식 때
+벌어진 일들과"},
+  {"english": "and the goings-on here at Our Lady of Perpetual Fortitude.", "korean": "이 성당의 사정을
+빨리 파악해야 해요"},
+  {"english": "Geraldine has graciously allowed me access.", "korean": "제럴딘 서장님이
+허락해 주셨어요"},
+  {"english": "If you can spare the day and accompany me on my investigation,", "korean": "하루 시간을 내서
+수사에 동행하면서"},
+  {"english": "view the body, trace the murder weapon, inspect the crime scene,", "korean": "시신과 흉기를 보고
+현장을 감식하시죠"},
+  {"english": "you are in a unique position to assist me.", "korean": "신부님의 도움이
+아주 절실합니다"},
+  {"english": "The body?", "korean": "시신이요?"},
+  {"english": "Yeah, I've changed my mind. I don't think I should be here.", "korean": "마음이 바뀌었어요
+여기 못 있겠어요"},
+  {"english": "Blanc, I'm trusting your process, but I agree with him.", "korean": "탐정님 방식을 믿지만
+신부님 말이 맞아요"},
+  {"english": "No, no, no. I want you to get a clear clinical picture of what happened here.", "korean": "아뇨, 사건을 명확하고
+객관적으로 봐야 해요"},
+  {"english": "To see Wicks as he is, a corpse. Just an empty vessel.", "korean": "윅스를 영혼이 없는
+껍데기로 보세요"},
+  {"english": "Not the mythologized monster in your mind, but merely flesh and blood.", "korean": "머릿속 괴물이 아니라
+한낱 인간으로"},
+  {"english": "Dead from a knife wound we can analyze.", "korean": "칼에 찔려 죽은
+분석 가능한 대상으로"},
+  {"english": "Just… flesh and blood.", "korean": "그냥 살과 피예요"},
+  {"english": "Flesh and blood, yeah.", "korean": "살과 피"},
+  {"english": "Yes, that's our wiggly wiggly.", "korean": "꿀렁꿀렁"},
+  {"english": "-Yeah. Look at that. -Please stop doing that.", "korean": "- 보세요
+- 그만 좀 하세요"},
+  {"english": "-Tammy. Would you mind flipping the meat? -Mm.", "korean": "태미, 뒤집어 줄래요?"},
+  {"english": "-Pancake him. Yeah. -Mm-hmm.", "korean": "팬케이크요? 네"},
+  {"english": "One, two, three.", "korean": "하나, 둘, 셋"},
+  {"english": "-Hey! Hey. -No, no, no. I don't belong here.", "korean": "- 신부님
+- 아뇨, 안 되겠어요"},
+  {"english": "I can't be in here, I don't know why you brought me.", "korean": "못 있겠어요
+왜 데려오신 거예요?"},
+  {"english": "-I can't-- -Hey!", "korean": "- 저는…
+- 이봐요!"},
+  {"english": "If you want absolution,", "korean": "죄 사함을 원한다면"},
+  {"english": "you want ever to be a priest again, then you need to go through this with me.", "korean": "다시 사제가 되고 싶다면
+이 과정을 버텨야 해요"},
+  {"english": "The real killer is out there. We've got to find him, nail him, I…", "korean": "진범을 찾아내서
+십자가에 못 박고…"},
+  {"english": "I'm sorry.", "korean": "죄송합니다"},
+  {"english": "I mean, catch him and get your life back.", "korean": "진범을 잡고
+인생을 되찾아야죠"},
+  {"english": "Father.", "korean": "신부님"},
+  {"english": "I need to know you understand the situation.", "korean": "지금 상황을
+똑바로 아셔야 해요"},
+  {"english": "We are not all buddies running around trying to solve a case.", "korean": "우린 같이 수사하는
+동료가 아니에요"},
+  {"english": "You are still a suspect.", "korean": "신부님은 용의자예요"},
+  {"english": "The point is, you do not need to be here without a lawyer, do you understand that?", "korean": "변호사도 없이
+여기 안 계셔도 돼요"},
+  {"english": "I didn't do this.", "korean": "제가 안 그랬어요"},
+  {"english": "If I can help find out who did,", "korean": "진범을 찾을 수 있다면"},
+  {"english": "then I'm in, yeah, let's do it, yeah.", "korean": "저도 할게요, 하죠"},
+  {"english": "Okay.", "korean": "좋아요"},
+  {"english": "The body.", "korean": "시신"},
+  {"english": "Next the murder weapon.", "korean": "다음은 흉기"},
+  {"english": "Then the crime scene.", "korean": "다음은 범행 현장"},
+  {"english": "Stick with me.", "korean": "꼭 붙어 있어요"},
+  {"english": "I'll tell you something, I don't even like the devil.", "korean": "솔직히 악마를
+좋아하지도 않아요"},
+  {"english": "You know, Il Diavolo, it sounds classy, Italian, that's fine, you know,", "korean": "'일 디아블로'는 이탈리아어라
+좀 있어 보이잖아요"},
+  {"english": "then my wife, she buys a devil sign,", "korean": "근데 아내가
+악마 장식품을 사고"},
+  {"english": "then she buys the devil lamps", "korean": "악마 램프를 사들이고"},
+  {"english": "and then people start, \"Oh, hey, get him a devil thing for the bar, he loves it.", "korean": "그러니까 손님들이 그래요
+'사장이 좋아하나 봐'"},
+  {"english": "And then, you know, uh, devil, devil, devil, bang, I don't know.", "korean": "그러다 보니까
+악마 판이 됐어요"},
+  {"english": "-But that… But that's it, right? -Yeah.", "korean": "- 근데 이거 맞죠?
+- 네"},
+  {"english": "Oh, yeah.", "korean": "그렇군요"},
+  {"english": "But, uh…", "korean": "근데…"},
+  {"english": "But you know, it wasn't red though, it's red now, it's paint.", "korean": "빨간색 아니었는데
+빨갛게 칠했네요?"},
+  {"english": "-Yes, yes, freshly painted. -I hope. Hmm.", "korean": "- 네, 갓 칠한 거네요
+- 페인트겠죠?"},
+  {"english": "They filled it with some kind of plaster and stuck the blade in that way.", "korean": "안을 석고로 채우고
+칼날을 고정했어요"},
+  {"english": "I'll do whatever it takes to save it.", "korean": "무슨 짓을 해서라도
+성당을 구하겠어"},
+  {"english": "To cut you out like a cancer.", "korean": "당신을 종양처럼
+잘라내고"},
+  {"english": "Hey, hey, hey. Come on, ixnay. That's not cool. Come on.", "korean": "어이, 그러지 마"},
+  {"english": "The red devil head thing, that ended up where?", "korean": "빨간 악마 두상을
+어디 두셨었죠?"},
+  {"english": "In the church, I threw it at the church and it broke a window, I don't know why.", "korean": "제가 성당 창문에
+던져버렸어요"},
+  {"english": "And then after the Chrism Mass on Monday,", "korean": "그러다 월요일
+성유 축성 미사 후에"},
+  {"english": "Martha said she found a small broken window.", "korean": "마사가 깨진 창문
+조각을 발견했어요"},
+  {"english": "Kids.", "korean": "꼬맹이 놈들"},
+  {"english": "But nothing else.", "korean": "딴 건 없었대요"},
+  {"english": "Do you see that?", "korean": "이거 보이세요?"},
+  {"english": "Yeah.", "korean": "네"},
+  {"english": "Yeah.", "korean": "네"},
+  {"english": "Oh. That is, uh…", "korean": "저건…"},
+  {"english": "Dr. Nat.", "korean": "닥터 냇"},
+  {"english": "Hey.", "korean": "안녕하세요"},
+  {"english": "Just having some lunch.", "korean": "점심 먹고 있었어요"},
+  {"english": "Nat, I… I can come over later if… if you want to talk.", "korean": "얘기하고 싶으면
+이따 찾아갈게요"},
+  {"english": "I don't think… Yeah, I… Yeah.", "korean": "그건 별로…"},
+  {"english": "I don't think I'd prefer that.", "korean": "별로 생각 없어요"},
+  {"english": "I'd prefer not that.", "korean": "그럴 생각 없어요"},
+  {"english": "Ah, there it is. Here's what you did it with. Huh?", "korean": "여기 있네
+이거로 그러셨구만"},
+  {"english": "-Come on, Nat. -\"Cut him out like a cancer.", "korean": "- 이러지 말아요
+- 종양처럼 잘라내?"},
+  {"english": "You son of a bitch.", "korean": "이 개자식"},
+  {"english": "-You tell him, Nat. -Yeah.", "korean": "- 말 잘했네
+- 그래"},
+  {"english": "Son of a bitch! Killer priest!", "korean": "이 개자식! 살인자 신부!"},
+  {"english": "First off, I owe Detective Elliott a fruit basket for giving me your number.", "korean": "일단 전화번호 가르쳐 준
+엘리엇 형사한테 신세 졌네요"},
+  {"english": "I'm just glad to be of service.", "korean": "도울 수 있어서
+기쁠 따름이죠"},
+  {"english": "Geraldine, you had the foresight to see that this goes way beyond normal police work,", "korean": "평범한 사건이 아님을
+금세 알아채셨어요"},
+  {"english": "this is something even I have not experienced.", "korean": "저조차 경험 못 한
+사건입니다"},
+  {"english": "A textbook example of a perfectly impossible crime.", "korean": "불가능한 범죄의
+완벽한 교과서죠"},
+  {"english": "The stuff of detective fiction.", "korean": "추리 소설에나 있지"},
+  {"english": "This should not exist in our real world.", "korean": "현실에 있을 수 없는
+사건이에요"},
+  {"english": "And yet here it is.", "korean": "그런데 나타나다니"},
+  {"english": "The holy grail.", "korean": "이건 성배예요"},
+  {"english": "I love the passion.", "korean": "열정은 맘에 드는데"},
+  {"english": "I just need to feel confident you know this case is solvable.", "korean": "사건 해결 가능하단
+장담을 듣고 싶네요"},
+  {"english": "I'm incapable of not solving a crime.", "korean": "해결 못 하는 게
+불가능하죠"},
+  {"english": "That moment of checkmate", "korean": "체크메이트의 순간"},
+  {"english": "when I take the stage and unravel my opponent's web…", "korean": "상대의 거미줄을 걷고
+무대에 오르는 그때"},
+  {"english": "Oh, you'll see. It's fun!", "korean": "두고 보세요
+재밌을 겁니다"},
+  {"english": "-Great, how do we get there? -The source,", "korean": "- 어떻게 할 건데요?
+- 참고 문헌"},
+  {"english": "John Dickson Carr's The Hollow Man.", "korean": "존 딕슨 카의 '할로 맨'"},
+  {"english": "A Golden Age detective novel", "korean": "황금기 추리 소설이죠"},
+  {"english": "and a veritable primer on the locked-door mystery, the impossible crime.", "korean": "불가능한 범죄와
+밀실 살인의 입문서예요"},
+  {"english": "Hold up.", "korean": "잠깐만요"},
+  {"english": "Father Jud, once again, earning your keep.", "korean": "주드 신부님
+또 한 건 하셨군요"},
+  {"english": "Whose Body? The Murders in the Rue Morgue.", "korean": "'시체는 누구?'
+'모르그가 살인 사건'"},
+  {"english": "Roger Ackroyd. The Murder at the Vicarage.", "korean": "'애크로이드 살인 사건'
+'목사관 살인 사건'"},
+  {"english": "My God, this is practically a syllabus for how to commit this crime.", "korean": "세상에, 이 범죄를 위한
+강의 계획서 수준이군요"},
+  {"english": "And the whole flock is in this group?", "korean": "신자들이 전부 멤버예요?"},
+  {"english": "Who chose these books?", "korean": "책은 누가 골랐죠?"},
+  {"english": "Oprah.", "korean": "오프라요"},
+  {"english": "Oprah.", "korean": "오프라"},
+  {"english": "Martha pulls a theme list from Oprah's site.", "korean": "오프라 윈프리 사이트에서
+마사가 골랐어요"},
+  {"english": "Well, this confirms my theory.", "korean": "제 가설이 입증됐군요"},
+  {"english": "The killer certainly imitated the traditional methods of a locked-door mystery story.", "korean": "범인은 밀실 살인 소설의
+전통 수법을 모방했어요"},
+  {"english": "Which makes things simple.", "korean": "그럼 얘기가 쉬워지죠"},
+  {"english": "Book club time.", "korean": "북 클럽 시간입니다"},
+  {"english": "Come on, kids.", "korean": "갑시다, 어린이 여러분"},
+  {"english": "In The Hollow Man, the detective Gideon Fell", "korean": "'할로 맨'에서
+기디언 펠 탐정은"},
+  {"english": "gives a rundown of all possible methods of a locked-door killing.", "korean": "모든 밀실 살인법을
+하나씩 소개하죠"},
+  {"english": "So let's line them up and knock them down.", "korean": "하나씩 차례대로 봅시다"},
+  {"english": "Possibility number one,", "korean": "가능성 1번"},
+  {"english": "Wicks was stabbed with the knife", "korean": "윅스가 칼에 찔린 건"},
+  {"english": "before entering the closet.", "korean": "창고에 들어가기 전이다"},
+  {"english": "Father Jud, would you take your place right where you were?", "korean": "신부님, 그때 계시던
+위치에 계시겠어요?"},
+  {"english": "Wicks completes his sermon.", "korean": "윅스가 강론을 마칩니다"},
+  {"english": "Any device behind him", "korean": "윅스의 등 뒤에
+무겁고 균형도 안 맞는"},
+  {"english": "capable of propelling a heavy unbalanced dagger into his back…", "korean": "윅스의 등 뒤에
+무겁고 균형도 안 맞는 단검을 날려 보낼
+장치가 있었다면…"},
+  {"english": "would have been hidden from the camera and the witnesses in the nave,", "korean": "카메라나 회중석의
+신자들에겐 가렸어도"},
+  {"english": "but certainly would have been witnessed by Father Jud.", "korean": "주드 신부님에겐
+분명히 보였을 겁니다"},
+  {"english": "No, I didn't see a knife-shooting robot behind him.", "korean": "단검 쏘는 로봇은
+뒤에서 못 봤어요"},
+  {"english": "No. Possibility one, nixed.", "korean": "그렇다면
+가능성 1번 탈락"},
+  {"english": "Possibility two…", "korean": "가능성 2번"},
+  {"english": "He was killed", "korean": "피살당한 장소는"},
+  {"english": "while inside the closet", "korean": "창고 안이었고"},
+  {"english": "by someone or something that was", "korean": "누군가 혹은 무언가가"},
+  {"english": "outside the closet.", "korean": "밖에서 죽였다"},
+  {"english": "Like, something shot the knife into the closet from out here?", "korean": "밖에서 창고 안으로
+칼을 쐈다고요?"},
+  {"english": "No, that's nuts.", "korean": "말도 안 돼요"},
+  {"english": "Nuts and impossible on several fronts.", "korean": "말도 안 되고
+여러 면에서 불가능하죠"},
+  {"english": "Possibility two, nixed. Progress!", "korean": "가능성 2번 탈락
+다음 타자!"},
+  {"english": "How many more possibilities are there?", "korean": "가능성이 몇 개예요?"},
+  {"english": "Not many. Three…", "korean": "많지 않아요, 3번…"},
+  {"english": "He was killed while inside the closet", "korean": "피살당한 장소는
+창고 안이었고"},
+  {"english": "by a device that was also", "korean": "살인 장치 또한"},
+  {"english": "inside the closet.", "korean": "창고 안에 있었다"},
+  {"english": "So something was placed beforehand and,", "korean": "사전에 뭔가가
+설치돼 있었고"},
+  {"english": "what, triggered with a remote?", "korean": "원격으로 작동했다고요?"},
+  {"english": "Well, these walls are thick,", "korean": "벽이 두껍긴 하지만"},
+  {"english": "but a very strong RF signal could blast through 'em.", "korean": "강력한 전파 신호면
+뚫을 수 있죠"},
+  {"english": "So where would one hide…", "korean": "텅 빈 창고에…"},
+  {"english": "…a fully functional remote-controlled knife-propelling device", "korean": "원격 작동 하는
+단검 발사 장치를"},
+  {"english": "in an empty box, mm?", "korean": "어디 설치했을까요?"},
+  {"english": "Wicks fell on his stomach.", "korean": "윅스는 앞으로
+고꾸라졌어요"},
+  {"english": "I remember that clangy thud.", "korean": "금속이 철커덩하는
+소릴 들었어요"},
+  {"english": "And his face was towards the door,", "korean": "얼굴이 문 쪽을
+향해 있었으니까"},
+  {"english": "so he was standing at the back facing out,", "korean": "문 쪽을 보고
+서 있었을 거예요"},
+  {"english": "so the knife must have somehow come through the back wall.", "korean": "그럼 뒤쪽 벽에서
+칼이 나왔단 거겠죠"},
+  {"english": "Clangy thud. Very good.", "korean": "철커덩 소리
+아주 좋습니다"},
+  {"english": "However,", "korean": "하지만…"},
+  {"english": "Rock of Gibraltar.", "korean": "요새 같은 벽이군요"},
+  {"english": "What about…", "korean": "그럼…"},
+  {"english": "What about a false wall that was removed later?", "korean": "가짜 벽이 있었고
+나중에 치웠다면요?"},
+  {"english": "Go to town, Father Brown.", "korean": "제법이시군요
+브라운 신부님"},
+  {"english": "What? No, no.", "korean": "네? 아니에요"},
+  {"english": "My boys would have noticed a fake wall.", "korean": "가짜 벽이었으면
+내 부하들이 알아챘죠"},
+  {"english": "Yeah. And removing it later would have been no small task.", "korean": "나중에 치우는 것도
+쉬운 일은 아니에요"},
+  {"english": "Nothing else was found on the floor of this space, yes?", "korean": "바닥에서 발견된 건
+더 없었나요?"},
+  {"english": "Nope. No, just the red thread.", "korean": "네, 빨간 실이 다였어요"},
+  {"english": "Wait, what? The…", "korean": "잠깐만요"},
+  {"english": "The red thread?", "korean": "빨간 실?"},
+  {"english": "Two strings of thick red thread about three inches long, found there", "korean": "7cm 정도의 빨간 실
+두 가닥이 있었어요"},
+  {"english": "over by the body next to the hip.", "korean": "시신의 옆구리 옆에요"},
+  {"english": "So, what's possibility four?", "korean": "가능성 4번은 뭐죠?"},
+  {"english": "Martha?", "korean": "마사?"},
+  {"english": "-Throw them out. -Martha?", "korean": "- 내쫓아요
+- 마사?"},
+  {"english": "Throw them out!", "korean": "다 내쫓아요!"},
+  {"english": "To walk this holy place", "korean": "이 거룩한 곳을"},
+  {"english": "like some crime scene. Like some", "korean": "범죄 현장인 양
+돌아다니고"},
+  {"english": "tawdry police show talking of robots!", "korean": "싸구려 경찰 드라마처럼
+로봇 타령이나 하고!"},
+  {"english": "It's not right, Father, it isn't, it's not right!", "korean": "이건 아니에요, 신부님
+이러면 안 된다고요"},
+  {"english": "Martha, you should go home, get some rest.", "korean": "마사, 댁에 가셔서
+좀 쉬세요"},
+  {"english": "Can I do anything for you?", "korean": "제가 뭐 해드릴 게
+있을까요?"},
+  {"english": "Leave.", "korean": "떠나요"},
+  {"english": "No one wants you here anymore.", "korean": "이제 아무도
+반기지 않으니까"},
+  {"english": "You've always hated the Monsignor and you have nothing but contempt for us.", "korean": "늘 몬시뇰을 증오했고
+우릴 경멸했잖아요"},
+  {"english": "-That's not true. -Murder in your heart…", "korean": "- 그렇지 않아요
+- 마음에는 살의"},
+  {"english": "-No. -…blood on your hands", "korean": "- 아니에요
+- 손에는 피"},
+  {"english": "just like the harlot whore.", "korean": "딱 그 창녀 같네요"},
+  {"english": "Your original sin has stained this place.", "korean": "당신의 원죄가
+이곳을 더럽혔어요"},
+  {"english": "False priest!", "korean": "가짜 사제!"},
+  {"english": "Sorry.", "korean": "죄송해요"},
+  {"english": "But, yeah, if finding the facts with that detective", "korean": "네, 저 탐정님과
+진실을 밝히는 게"},
+  {"english": "puts me against you and this flock then so be it.", "korean": "신자들과 맞서는 거라면
+기꺼이 감수하죠"},
+  {"english": "Sorry.", "korean": "죄송해요"},
+  {"english": "Can I use your bag?", "korean": "샌드백 써도 될까요?"},
+  {"english": "Sure. Go ahead.", "korean": "네, 그러세요"},
+  {"english": "Are you okay?", "korean": "괜찮으세요?"},
+  {"english": "A fog was clearing. This was a puzzle that was solvable.", "korean": "안개가 걷히고 있었죠
+해결 가능한 퍼즐이었어요"},
+  {"english": "The body, the weapon, the crime scene, robot-knife guns,", "korean": "시신, 흉기, 현장
+단검 발사 로봇"},
+  {"english": "and angles of view and stone walls and remote controls.", "korean": "시선의 각도
+석벽, 원격 조종기"},
+  {"english": "And remote controls.", "korean": "원격 조종기"},
+  {"english": "You didn't listen to the game during Friday's service.", "korean": "성금요일 예식 때
+중계 안 들으셨어요?"},
+  {"english": "On your radio.", "korean": "라디오로"},
+  {"english": "I would not. Martha doesn't approve.", "korean": "안 듣죠
+마사가 싫어하니까"},
+  {"english": "So you taped it.", "korean": "그래서 녹화하셨어요?"},
+  {"english": "Yep.", "korean": "네"},
+  {"english": "Okay. I've overlaid a time stamp taking into account the broadcast delay.", "korean": "방송 지연을 감안해서
+타임스탬프를 겹쳐봤어요"},
+  {"english": "Dr. Sharp's call to the hospital happened at 3:47 p.m.", "korean": "닥터 샤프가 3시 47분에
+병원에 전화했는데"},
+  {"english": "and 90 seconds before that…", "korean": "그 90초 전에…"},
+  {"english": "So, several things could have caused that glitch,", "korean": "이런 치직거림의 원인은
+여러 가지 있겠지만"},
+  {"english": "but to answer your question, yes,", "korean": "여쭤보신 대로예요"},
+  {"english": "it is consistent with a strong burst of RF interference", "korean": "고출력으로 개조한
+리모컨의 주파수면"},
+  {"english": "that you might get from a souped-up remote control.", "korean": "이런 패턴의 간섭이
+발생하기도 해요"},
+  {"english": "Damn.", "korean": "세상에"},
+  {"english": "This is it, right? This triggered the knife robot.", "korean": "이걸로 단검 로봇을
+작동한 걸 거예요"},
+  {"english": "This has got to be it. You can… You can solve it now, right?", "korean": "이게 분명해요
+이제 해결 가능하시죠?"},
+  {"english": "Did you, um… Did you sync this up with Cy's footage?", "korean": "싸이가 찍은 영상과
+맞춰 보셨어요?"},
+  {"english": "I did, yeah. The iPhone video has a time stamp. It's very precise.", "korean": "네, 아이폰 동영상의
+타임스탬프는 정확하죠"},
+  {"english": "-Okay. Can you show us please? -Yeah.", "korean": "- 보여주시겠어요?
+- 네"},
+  {"english": "Show us what?", "korean": "뭘 보여줘요?"},
+  {"english": "On which hung The salvation of the world", "korean": "여기 세상 구원이
+달렸네"},
+  {"english": "Monsignor?", "korean": "몬시뇰?"},
+  {"english": "So when the RF burst happened,", "korean": "그럼 무선 신호가
+발생했을 때"},
+  {"english": "he was already on the ground with a knife in his back", "korean": "윅스는 이미 바닥에
+쓰러져 있었고"},
+  {"english": "and Father Jud was staring right at him.", "korean": "주드 신부님이
+보고 계셨군요"},
+  {"english": "How does that work?", "korean": "이게 어떻게 가능하지?"},
+  {"english": "Well, for the knife robot, it doesn't.", "korean": "단검 로봇은
+아니라는 뜻이죠"},
+  {"english": "So… this was nothing?", "korean": "그럼… 쓸모없나요?"},
+  {"english": "No, no.", "korean": "아뇨"},
+  {"english": "This was very much something.", "korean": "아주 중요한 단서예요"},
+  {"english": "We have all the pieces laid out before us now.", "korean": "이제 모든 조각이
+앞에 모였습니다"},
+  {"english": "-We do? -Yeah.", "korean": "- 정말요?
+- 네"},
+  {"english": "Consider the origin of the devil's head, the red thread,", "korean": "악마 두상의 출처
+빨간 실"},
+  {"english": "the clangy clunk, the timing of the RF remote.", "korean": "철커덩 소리
+리모컨의 타이밍"},
+  {"english": "It all lines up.", "korean": "다 맞아떨어져요"},
+  {"english": "So give us the answer.", "korean": "그럼 답을 주세요"},
+  {"english": "I can't.", "korean": "못 드립니다"},
+  {"english": "You said if you had all the pieces, you would have an answer.", "korean": "조각을 모두 모으면
+답을 주신댔잖아요"},
+  {"english": "I know. And yet,", "korean": "그렇긴 하지만"},
+  {"english": "with all the pieces on the table,", "korean": "모든 조각이 모였음에도"},
+  {"english": "this crime still truly appears", "korean": "이 범죄는 정말이지…"},
+  {"english": "impossible.", "korean": "불가능해 보여요"},
+  {"english": "You told me you could solve this.", "korean": "해결할 수 있다고
+하셨잖아요"},
+  {"english": "That's what you do.", "korean": "탐정이시잖아요"},
+  {"english": "I put my faith in you.", "korean": "탐정님을 믿었는데"},
+  {"english": "Oh, God. Oh, God.", "korean": "세상에"},
+  {"english": "You haven't slept in 36 hours. I think it's bedtime.", "korean": "36시간을 깨어 계셨으니
+좀 쉬셔야 해요"},
+  {"english": "Yeah.", "korean": "네"},
+  {"english": "It's been a hell of a day. Good night, Father Jud.", "korean": "고생 많으셨어요
+그만 주무세요"},
+  {"english": "Come on. I'll drive you back.", "korean": "제가 태워다 드리죠"},
+  {"english": "You know, you're right.", "korean": "근데… 맞아요"},
+  {"english": "This can't be impossible.", "korean": "불가능할 리가 없어요"},
+  {"english": "There must be a piece missing.", "korean": "빠진 조각이 있어요"},
+  {"english": "And I think I know where to find it.", "korean": "어디에 있는지
+알 것 같아요"},
+  {"english": "See, I think there's something in there, in your head,", "korean": "신부님 머릿속에
+뭔가 있어요"},
+  {"english": "that I need to solve this case.", "korean": "이 사건을 해결할
+중요한 단서가"},
+  {"english": "And if I can't shake it loose, I'm sorry,", "korean": "그걸 끄집어낼 수
+없는 거라면"},
+  {"english": "but I'm gonna have to go in there and get it.", "korean": "머릿속에 들어가
+꺼내와야겠어요"},
+  {"english": "Okay, you're freaking me out now.", "korean": "이젠 좀 무섭네요"},
+  {"english": "I don't… I don't understand.", "korean": "이해가 안 돼요"},
+  {"english": "I don't get how this will help. You want me to write the story?", "korean": "이 이야기를 쓰는 게
+도움이 된다고요?"},
+  {"english": "Yes, the story.", "korean": "네, 이야기로요"},
+  {"english": "The story of the Reverend Wicks' murder.", "korean": "윅스 목사 살인 사건"},
+  {"english": "Monsignor Wicks.", "korean": "몬시뇰 윅스예요"},
+  {"english": "Monsignor Jalapeño. I don't care.", "korean": "몬시뇰 할라페뇨든 뭐든
+관심 없어요"},
+  {"english": "I need to see his murder and the events leading up to it through your eyes.", "korean": "죽음과 이전 사건들을
+목격한 대로 쓰세요"},
+  {"english": "Starting where?", "korean": "어디부터 시작하죠?"},
+  {"english": "Oh, wherever you like.", "korean": "좋을 데로 하세요"},
+  {"english": "Just keep it interesting, keep it moving and spare no detail.", "korean": "재밌게만 쓰세요
+디테일까지 꼼꼼하게"},
+  {"english": "Blanc, I'm not a writer.", "korean": "전 작가가 아니에요"},
+  {"english": "Take your time. Oh.", "korean": "천천히 쓰세요"},
+  {"english": "I'll be quite comfortable.", "korean": "편히 있을 테니"},
+  {"english": "So I've spent the past hour doing exactly that", "korean": "그래서 한 시간 동안
+그렇게 했으니"},
+  {"english": "and now I'll put down this pen and hand it to you", "korean": "이제 펜을 내려놓고
+탐정님께 드리고"},
+  {"english": "and I guess, wait", "korean": "기다려야겠죠"},
+  {"english": "while you read my story", "korean": "다 읽으실 때까지"},
+  {"english": "of the murder of Monsignor Jefferson Wicks.", "korean": "몬시뇰 제퍼슨 윅스
+살인 사건 이야기"},
+  {"english": "Why'd you do it?", "korean": "왜 그랬습니까?"},
+  {"english": "Better question is,", "korean": "다르게 물으셔야죠"},
+  {"english": "why'd I think I could lie to you and get away with it?", "korean": "거짓말을 하고도
+넘어갈 줄 알았냐고"},
+  {"english": "Oh, no, you didn't lie. I knew you wouldn't.", "korean": "거짓말은 안 했죠
+안 할 줄 알았어요"},
+  {"english": "You just didn't say the dishonest part out loud.", "korean": "부정직한 부분을
+말하지 않은 것뿐"},
+  {"english": "When I joined the others outside, the police were just arriving.", "korean": "'바깥의 신자들에게 가보니
+경찰이 왔더군요'"},
+  {"english": "Joined the others outside.", "korean": "'바깥의 신자들에게 가보니'"},
+  {"english": "So you stayed inside.", "korean": "신부님은
+안에 있었단 거죠"},
+  {"english": "So you were the only person with unobserved access", "korean": "그럼 경찰이 창고를
+조사하기 전에"},
+  {"english": "to the utility closet after the murder, but before the police searched it.", "korean": "몰래 들어갈 수 있었던
+유일한 사람이에요"},
+  {"english": "Why? I mean…", "korean": "왜…"},
+  {"english": "Why protect him?", "korean": "왜 감싸는 겁니까?"},
+  {"english": "I didn't do it to protect Wicks.", "korean": "윅스를 감싸려고
+그런 게 아니에요"},
+  {"english": "I did it to save the people who believe in him just a little disillusionment.", "korean": "윅스를 믿는 분들이
+환멸을 느낄까 봐 그랬죠"},
+  {"english": "Well, surely everyone knew.", "korean": "분명 다들
+알고 있었을 텐데요"},
+  {"english": "I mean, it would have been on his breath after every Mass.", "korean": "미사 때마다 술 냄새를
+풍겼을 테니까요"},
+  {"english": "Fortified himself.\" Oh, clever wording there.", "korean": "기력을 회복한다니
+말을 잘 골랐군요"},
+  {"english": "But everyone must have known.", "korean": "하지만 모두가
+알았을 거예요"},
+  {"english": "The spirit really moved him today, huh?", "korean": "오늘 성령이
+충만하신 것 같죠?"},
+  {"english": "No, not everyone.", "korean": "모두는 아니에요"},
+  {"english": "Sam.", "korean": "샘은 몰랐어요"},
+  {"english": "The one good person in this whole place.", "korean": "여기서 유일하게
+좋은 사람이에요"},
+  {"english": "Getting sober saved his life.", "korean": "금주로 새 인생을
+사는 분이죠"},
+  {"english": "I knew the press and police were there. Why let that be part of the story?", "korean": "언론과 경찰이
+술 얘기만 빼겠어요?"},
+  {"english": "Wicks had been stabbed.", "korean": "윅스는 칼에 찔렸어요"},
+  {"english": "I don't know how or by who, but I… but I knew he'd been stabbed.", "korean": "누가 그랬는지 몰라도
+찔린 건 확실했어요"},
+  {"english": "So this had nothing to do with it.", "korean": "그러니 술은
+상관이 없었죠"},
+  {"english": "It was an impulse.", "korean": "충동적인 행동이었어요"},
+  {"english": "A little storytelling to protect my flock.", "korean": "신자들을 지키기 위해
+얘길 꾸며낸 거죠"},
+  {"english": "Oh, bullshit!", "korean": "헛소리!"},
+  {"english": "And in protecting their bubble of belief, you have shielded a killer!", "korean": "믿음의 거품을 지켜주려고
+범인을 감싼 겁니다!"},
+  {"english": "Where is that flask?", "korean": "그 술병
+어디 있습니까?"},
+  {"english": "Shit!", "korean": "젠장!"},
+  {"english": "Shit. It's not here.", "korean": "젠장, 여기 없어요"},
+  {"english": "Blanc.", "korean": "블랑"},
+  {"english": "I'm sorry.", "korean": "죄송해요"},
+  {"english": "He was stabbed, so I didn't think--", "korean": "칼에 찔렸길래
+생각도 안 하고…"},
+  {"english": "No. You did not think.", "korean": "생각을 안 했죠"},
+  {"english": "But we're into the woods now, so you better start.", "korean": "이제 미궁에 빠졌으니
+지금부턴 생각을 해요"},
+  {"english": "Someone broke into my room.", "korean": "누가 제 방에
+몰래 들어왔어요"},
+  {"english": "It's just hitting me.", "korean": "이제 알겠어요"},
+  {"english": "This is devious, it's calculated against me.", "korean": "악의적이고 계획적으로
+저를 노린 거예요"},
+  {"english": "And now you see the enemy we're up against.", "korean": "이제야 우리 적의
+실체를 아셨군요"},
+  {"english": "You have listened to this flock's stories with empathy and grace,", "korean": "신자들의 이야기를
+연민으로 경청했지만"},
+  {"english": "but we're done with that now.", "korean": "이제 그런 방식은
+끝입니다"},
+  {"english": "We've wasted enough time.", "korean": "시간을 많이 버렸어요"},
+  {"english": "Tomorrow we use the gathering at the burial to question them all together.", "korean": "내일 장례식에 모이니
+한꺼번에 신문할 겁니다"},
+  {"english": "We must discover what happened that night.", "korean": "그날 저녁의 진상을
+밝혀내야 해요"},
+  {"english": "And what this flock of wicked wolves is hiding.", "korean": "이 사악한 늑대 떼가
+뭘 숨기는지도"},
+  {"english": "Betrayed.", "korean": "배신당하고"},
+  {"english": "Beaten.", "korean": "얻어맞고"},
+  {"english": "Mocked.", "korean": "조롱당하고"},
+  {"english": "Pierced.", "korean": "꿰뚫리고"},
+  {"english": "Murdered.", "korean": "죽임당하셨고"},
+  {"english": "And left in a hole to rot.", "korean": "구덩이에 던져졌습니다
+그대로 썩으라고"},
+  {"english": "To be forgotten.", "korean": "잊히라고"},
+  {"english": "As with our Savior, so with the church.", "korean": "구세주께서 당하셨듯
+교회도 당하고 있습니다"},
+  {"english": "Our church is assailed by wicked modernity,", "korean": "사악한 근대 사상과
+주님의 원수들에게"},
+  {"english": "by the enemies of God.", "korean": "공격당하고 있죠"},
+  {"english": "The harlot whores,", "korean": "음탕한 창녀들과"},
+  {"english": "the vermin who would oppress and silence", "korean": "우릴 억압하고
+침묵시키는 해충들이"},
+  {"english": "and bar us from our rightful place", "korean": "우리의 기독교 국가를"},
+  {"english": "as the rulers of a Christian nation of faith.", "korean": "통치할 수 없도록
+앞을 가로막고"},
+  {"english": "And even as I stand before you as a warrior of Christ,", "korean": "내가 그리스도의 전사로
+너희 앞에 서서"},
+  {"english": "in the armor of God ready to fight the world to my last breath,", "korean": "주님의 갑주를 입고
+세상과 싸우는 한"},
+  {"english": "you shall not pass!", "korean": "너희는 지나갈 수
+없을 것이다!"},
+  {"english": "As our Lord was, I am betrayed by Judas.", "korean": "나도 주님처럼
+유다에게 배신당했습니다"},
+  {"english": "Gentlemen, may I have a moment?", "korean": "잠깐만 자리를
+비켜주실래요?"},
+  {"english": "Judas in many forms.", "korean": "유다는 여러 형태로
+존재합니다"},
+  {"english": "Always the true threat comes from within.", "korean": "진정한 위협은
+늘 내부에서 오죠"},
+  {"english": "Remember my words.", "korean": "내 말을 기억하십시오"},
+  {"english": "On this Good Friday, remember what's to come.", "korean": "이 성금요일에
+닥쳐올 일을 명심하세요"},
+  {"english": "Remember, all of you.", "korean": "모두 명심하십시오"},
+  {"english": "You will rise again.", "korean": "다시 부활할 거예요"},
+  {"english": "It will be okay.", "korean": "괜찮을 거예요"},
+  {"english": "You will rise again.", "korean": "다시 부활할 거예요"},
+  {"english": "You will rise.", "korean": "부활할 거예요"},
+  {"english": "The hour approaches. The hour I have warned you about.", "korean": "때가 가까이 왔습니다
+내가 경고했던 그때가"},
+  {"english": "Remember what I have promised you all, come Easter Sunday.", "korean": "다가올 주님 부활 대축일에
+내 약속을 기억하십시오"},
+  {"english": "For I will make good on that promise, yes, I will.", "korean": "난 그 약속을
+반드시 지킬 것입니다"},
+  {"english": "For behold, though He is struck down,", "korean": "보라, 쓰러질지라도"},
+  {"english": "the righteous Son of God will rise again.", "korean": "주의 의로운 아들은
+다시 일어서리라"},
+  {"english": "Eve's Apple restored to the tree", "korean": "이브의 사과가
+다시 나무에 열리고"},
+  {"english": "and the wealth of His kingdom and His rising reign.", "korean": "그의 왕국에 풍요와
+치세가 돌아오리니"},
+  {"english": "And as you gnash your teeth in the darkness, you unfaithful devils,", "korean": "너희 불충한 악마들이
+어둠 속에서 이를 갈며"},
+  {"english": "as you lie cold and forgotten and alone,", "korean": "홀로 차갑게 누워
+잊혀 갈 때"},
+  {"english": "He will rise again to reclaim what is His.", "korean": "그는 다시 부활해
+자신의 것을 되찾고"},
+  {"english": "And strike down the wicked", "korean": "악인들을 벌하고"},
+  {"english": "and raise His true Son to the throne of this nation!", "korean": "그의 참된 아들을
+나라의 권좌에 세우리라!"},
+  {"english": "Yes, He will rise! Yes, He will rise!", "korean": "그는 부활할 것이니라!"},
+  {"english": "Yes, tremble in fear,", "korean": "공포 속에 떨어라!"},
+  {"english": "for He will rise again in glory and vengeance and power!", "korean": "영광과 복수와 권능 속에
+다시 부활하리니!"},
+  {"english": "Sorry about your loss, Father. Here, sign on the bottom.", "korean": "애도의 뜻을 전합니다
+서명해 주세요"},
+  {"english": "Listen, between you and me,", "korean": "우리끼리 말인데
+인터넷에서 뭐라 하든"},
+  {"english": "I don't care what the Internet says. I think there's a chance you didn't do it.", "korean": "우리끼리 말인데
+인터넷에서 뭐라 하든 진범 아니실 가능성도
+있다고 생각해요"},
+  {"english": "All right, everyone. Listen up.", "korean": "여러분, 잘 들으세요"},
+  {"english": "Oh, would you look who it is. It's Judas Jud.", "korean": "이게 누구신가?
+유다 주드 납셨네"},
+  {"english": "Father, you are not welcome here.", "korean": "신부님이 오실 곳이
+아니에요"},
+  {"english": "All right, stop!", "korean": "그만하세요!"},
+  {"english": "Here's what's gonna happen.", "korean": "잘 들으세요"},
+  {"english": "Benoit fricken' Blanc and I are gonna ask you all some questions,", "korean": "브누아 블랑과 제가
+질문을 할 겁니다"},
+  {"english": "you'll answer them and we'll get to the bottom of who killed Monsignor Wicks", "korean": "여러분이 답변하면
+진범을 알게 되고"},
+  {"english": "and why and then…", "korean": "이유도 알게 되고
+그러면…"},
+  {"english": "That's it!", "korean": "끝이에요!"},
+  {"english": "Okay? Okay, so…", "korean": "됐죠? 자, 그럼…"},
+  {"english": "Thank you, Father Jud, that was", "korean": "감사합니다, 신부님
+아주…"},
+  {"english": "very good. Um,", "korean": "훌륭했어요"},
+  {"english": "and we're gonna start…", "korean": "그럼 일단…"},
+  {"english": "…with what happened that night right here in this very room.", "korean": "그날 저녁 이 방에서
+벌어진 일부터 시작하죠"},
+  {"english": "You mean the time Jud admitted to all of us that he killed a man.", "korean": "주드가 사람 죽였다고
+인정한 날이요?"},
+  {"english": "Okay, no, that was… That was the boxing thing, I was--", "korean": "잠깐, 그 얘긴…
+복싱 시합 얘기였고"},
+  {"english": "And now he's covering his ass by attacking us. He's a PINO.", "korean": "'무부' 아니랄까 봐
+우리한테 덮어씌우네"},
+  {"english": "A… a PINO?", "korean": "'무부'요?"},
+  {"english": "Priest in name only.", "korean": "무늬만 신부"},
+  {"english": "Helping Benoit Blanc crack the mystery of the evil, evil church", "korean": "이 사악한 성당의 미스터리를
+블랑과 함께 해결하면"},
+  {"english": "and then some libtard will make a podcast about all of this", "korean": "어떤 좌빨 새끼가
+팟캐스트로 만들어서"},
+  {"english": "and before you know it, the idiot versions of all of us will end up on Netflix.", "korean": "우린 등신 같은 꼴로
+넷플릭스 드라마에 나올걸"},
+  {"english": "Oh, the idiot versions. God forbid.", "korean": "등신 같은 꼴이라니
+설마 그럴 리가"},
+  {"english": "Jesus!", "korean": "세상에!"},
+  {"english": "It's a miracle!", "korean": "기적이야!"},
+  {"english": "-I can walk, Martha. It just hurts. -Oh.", "korean": "원래 걸을 수 있어요
+아플 뿐이지"},
+  {"english": "-Oh. -And I say, good.", "korean": "잘됐네요"},
+  {"english": "Expose it all.", "korean": "다 까발려요"},
+  {"english": "Wicks was a con man.", "korean": "윅스는 사기꾼이었어요"},
+  {"english": "Miracles and supernatural power of God bullshit.", "korean": "기적이니 신의 힘이니
+놀고 앉았네"},
+  {"english": "I really believed.", "korean": "난 진짜 믿었어요"},
+  {"english": "I still wanna believe.", "korean": "아직도 믿고 싶어요"},
+  {"english": "How sick is that?", "korean": "구역질 나죠?"},
+  {"english": "Well, actually, I was inquiring not about Jud's prayer group,", "korean": "주드 신부의 기도 모임을
+물어보려는 게 아니고"},
+  {"english": "but about the shadowy meeting with Wicks", "korean": "성지 주일에
+이 방에서 열렸던"},
+  {"english": "that took place in this room on Palm Sunday.", "korean": "윅스와의 의심스러운
+회동 얘깁니다"},
+  {"english": "What was that meeting actually about?", "korean": "어떤 목적의 회동이었죠?"},
+  {"english": "Who wants to go first?", "korean": "누가 먼저
+말씀하시겠어요?"},
+  {"english": "I'll tell you.", "korean": "내가 하죠"},
+  {"english": "-Cy. Hey. Wait, hold on, buddy. Hey! -No, no, no.", "korean": "- 싸이, 잠깐, 잠깐만
+- 안 돼"},
+  {"english": "You shut your mouth, you little shit weasel.", "korean": "주둥이 닫고 있어
+족제비 같은 새끼야!"},
+  {"english": "-It isn't your decision! -Tell him nothing!", "korean": "- 네가 정할 게 아니야!
+- 말하면 안 돼!"},
+  {"english": "Hey, look… Whoa. Easy, Father Jud.", "korean": "잠깐, 잠깐
+진정해요, 신부님"},
+  {"english": "I promise you that what we talked about that night", "korean": "분명히 말하지만
+그날 밤 대화는"},
+  {"english": "has nothing to do with Wicks' killing, okay?", "korean": "이 살인 사건과
+관계가 없어요"},
+  {"english": "But it does have to do with things that, if made public,", "korean": "그런데 만에 하나
+공개될 경우에"},
+  {"english": "could ruin people in this room.", "korean": "이 사람들 인생이
+끝날 수도 있어요"},
+  {"english": "I recorded the whole thing. Just hit play.", "korean": "전부 녹화했어요
+재생만 하면 돼요"},
+  {"english": "-No! This is not-- -You scoundrel!", "korean": "- 안 돼, 이…
+- 안 돼!"},
+  {"english": "-Open this door, you bastard! -You are defiling my files!", "korean": "- 열어, 이 개자식아!
+- 내 파일 건드리지 마!"},
+  {"english": "-Play it. -Open it--", "korean": "- 재생해요
+- 열어!"},
+  {"english": "All right. Very dramatic, Vera.", "korean": "아주 극적이군, 베라"},
+  {"english": "You've got your audience. What's this about?", "korean": "관객들 모였으니
+용건을 들어볼까?"},
+  {"english": "I've been thinking about your mom.", "korean": "몬시뇰의 어머니를
+생각해 봤어요"},
+  {"english": "I never knew her, but growing up in this church,", "korean": "뵌 적은 없지만
+이 성당에서 자라면서"},
+  {"english": "I knew the story of the harlot whore", "korean": "음탕한 창녀 이야기를
+들어 왔으니까요"},
+  {"english": "and I've been thinking about what her life must have been like", "korean": "어떤 인생이었을지
+생각해 봤어요"},
+  {"english": "to be trapped in a house, with her father and her son.", "korean": "아버지, 아들과 함께
+집에 갇힌 인생"},
+  {"english": "Closing rank, shaming her", "korean": "아버지와 아들이
+뭉쳐서 욕하고"},
+  {"english": "and teaching us all to shame her.", "korean": "우리도 그분을
+수치로 여기라 배웠죠"},
+  {"english": "That poor girl.", "korean": "딱한 분…"},
+  {"english": "Yesterday, I got a call from a family law colleague in Brooklyn.", "korean": "어제 브루클린에 있는
+어떤 가족법 변호사가"},
+  {"english": "He wanted to double-check contact details", "korean": "제 의뢰인 연락처를
+전화로 묻더군요"},
+  {"english": "for Monsignor Jefferson Wicks, my client,", "korean": "제 의뢰인인
+몬시뇰 윅스의 번호를"},
+  {"english": "because my client had filed an AOP with him.", "korean": "제 의뢰인이 AOP를
+제출했다는 거예요"},
+  {"english": "In Brooklyn.", "korean": "브루클린에서"},
+  {"english": "So I would not know.", "korean": "전 모르는 일이었죠"},
+  {"english": "What's an AOP?", "korean": "AOP가 뭔데요?"},
+  {"english": "Acknowledgement of parentage\"?", "korean": "'친자 확인서'?"},
+  {"english": "Affirmation that I, Jefferson Wicks,", "korean": "'나 제퍼슨 윅스는'"},
+  {"english": "am the biological father of Cyrus Draven.", "korean": "'싸이 드레이븐의
+친부임을 인정한다'"},
+  {"english": "No shame for you.", "korean": "수치심 따윈 없군요"},
+  {"english": "Right?", "korean": "그죠?"},
+  {"english": "Who was the mother?", "korean": "엄마는 누구였죠?"},
+  {"english": "Does it even matter?", "korean": "그게 중요하긴 해요?"},
+  {"english": "No. No! No, she came back and dropped this poor kid in your lap.", "korean": "아뇨, 그 여자가 와서
+이 딱한 애를 던지고"},
+  {"english": "And then she went and had a life.", "korean": "자기 인생 찾아
+떠나버리자"},
+  {"english": "And my faithful father came to the rescue.", "korean": "독실한 우리 아버지가
+구조대로 나섰죠"},
+  {"english": "Once again, the boys club closed ranks and there I was, the loyal little idiot.", "korean": "이번에도 남자들이 뭉치고
+나만 등신같이 당했어요"},
+  {"english": "Trapped.", "korean": "걸려든 거죠"},
+  {"english": "And I obeyed and I honored and raised your son", "korean": "난 순종하고 존중하며
+당신 아들을 키웠어요"},
+  {"english": "while you sat on your pulpit, shameless.", "korean": "당신이 뻔뻔하게
+강론대에 있는 동안"},
+  {"english": "You… hypocritical son of a bitch!", "korean": "이 위선적인 개새끼야!"},
+  {"english": "Cy?", "korean": "싸이?"},
+  {"english": "Did you know?", "korean": "알고 있었어?"},
+  {"english": "Not until Vera told me this morning.", "korean": "베라가 아침에
+말해줘서 알았어요"},
+  {"english": "Yes.", "korean": "그래"},
+  {"english": "Cy is my son.", "korean": "싸이는 내 아들이야"},
+  {"english": "From a loose woman of no importance", "korean": "겨우 하룻밤 보내고"},
+  {"english": "who I knew for one night and haven't seen in 30 years.", "korean": "30년을 못 본
+헤픈 여자와 낳았지"},
+  {"english": "Vera's father and I kept this secret. But no longer.", "korean": "베라의 아버지와 지킨
+비밀도 이제 끝이군"},
+  {"english": "He is my heir.", "korean": "내 후계자야"},
+  {"english": "My son.", "korean": "내 아들"},
+  {"english": "Now the world is going to know it.", "korean": "이제 온 세상이
+알게 되겠군"},
+  {"english": "So, rats,", "korean": "그러니까 쥐새끼들아"},
+  {"english": "flee the sinking ship.", "korean": "가라앉는 배에서
+뛰어내리도록"},
+  {"english": "Oh, cut the shit.", "korean": "빈말 관둬요"},
+  {"english": "You're all standing by your man.", "korean": "다 당신 편들 텐데"},
+  {"english": "I just wanted to see it. I wanted to see for myself.", "korean": "그냥 내 눈으로
+확인하고 싶었어요"},
+  {"english": "You eat his shit with a spoon and come back for seconds.", "korean": "저 인간 똥을 퍼먹고도
+더 달라 하는 꼴을"},
+  {"english": "That's kind of condescending, Vera.", "korean": "말이 좀 심하네요"},
+  {"english": "-You don't know what we're feeling. -Oh.", "korean": "우리 심정도 모르면서"},
+  {"english": "I think we're all, as Christians, very shaken up by what you just said.", "korean": "우리도 신앙인으로서
+지금 충격이 커요"},
+  {"english": "But we're fighting an existential war here", "korean": "하지만 우린 영적인
+전쟁을 벌이고 있어요"},
+  {"english": "where the end justifies the means.", "korean": "수단 방법 가리면
+안 되는 전쟁"},
+  {"english": "The church doesn't need some pussy who's gonna", "korean": "교회는 가랑이 벌리는
+쫄보가 아니라"},
+  {"english": "lie down and take it, we need a warrior.", "korean": "교회는 가랑이 벌리는
+쫄보가 아니라 투사가 필요하다고요
+투사가 필요해요"},
+  {"english": "We need a warrior", "korean": "투사가 필요하다고요
+투사가 필요해요"},
+  {"english": "and I believe that God chose Monsignor Wicks to be His warrior.", "korean": "저는 주께서 몬시뇰 윅스를
+투사로 택하셨다 믿어요"},
+  {"english": "So, you and your son have my sword.", "korean": "그러니까 몬시뇰 윅스와
+아드님께 충성하겠습니다"},
+  {"english": "And…", "korean": "게다가…"},
+  {"english": "we don't know this woman.", "korean": "우린 그 여자를 몰라요"},
+  {"english": "We do not know her.", "korean": "전혀 모른다고요"},
+  {"english": "We do not know, right, how she…", "korean": "아는 게 없어요
+그 여자가 어떻게…"},
+  {"english": "What is truth? Right? With various sources.", "korean": "진실은 뭔데요?
+출처는 다양해요"},
+  {"english": "We don't know that… We don't… What exists?", "korean": "우린 모르는 거죠
+뭐가 존재하는데요?"},
+  {"english": "Does any of this exist?", "korean": "실재하는 게
+있기나 해요?"},
+  {"english": "So…", "korean": "그러니까…"},
+  {"english": "Well said, Doc.", "korean": "말씀 잘하셨어요"},
+  {"english": "Thank you.", "korean": "고마워"},
+  {"english": "You promised if I stuck with you, you could heal me.", "korean": "곁에만 머문다면
+절 고쳐주겠다 하셨죠"},
+  {"english": "If that's true,", "korean": "그게 사실이라면"},
+  {"english": "I don't need you to be a saint.", "korean": "성자가 아니어도 돼요"},
+  {"english": "We're with you, Monsignor Wicks.", "korean": "함께할 거예요"},
+  {"english": "And literally nothing that you say or do is gonna change that.", "korean": "몬시뇰 윅스가 어떻게 하셔도
+그건 바뀌지 않아요"},
+  {"english": "I will give my final service", "korean": "내 마지막 미사를…"},
+  {"english": "a week from today on Easter Sunday.", "korean": "1주일 후 주님 부활
+대축일에 하지"},
+  {"english": "And then", "korean": "그리고…"},
+  {"english": "I will close the doors of this sad little church for good.", "korean": "이 같잖은 성당을
+영영 닫아버릴 거야"},
+  {"english": "But not before I have destroyed each and every one of you.", "korean": "그 전에 너희들을
+하나하나 밟아주고"},
+  {"english": "Sorry. Wait, what?", "korean": "잠깐, 뭐라고요?"},
+  {"english": "Your drinking, Nat?", "korean": "자네 음주 말이야, 냇"},
+  {"english": "Yeah. What?", "korean": "네?"},
+  {"english": "Oh, you're a dangerous man.", "korean": "자넨 위험한 사람이야"},
+  {"english": "Going to work drunk.", "korean": "취해서 출근하지"},
+  {"english": "Treating patients, children, while drunk.", "korean": "취해서 환자들과
+아이들을 진료하고"},
+  {"english": "This community should know.", "korean": "주민들도 알아야 해"},
+  {"english": "The medical board should know.", "korean": "의사 협회에서도
+알아야 하고"},
+  {"english": "No one must ever trust or hire you again.", "korean": "누구도 자넬 믿거나
+고용하지 않도록"},
+  {"english": "And, Lee.", "korean": "그리고 리"},
+  {"english": "This, uh, Troubadour book you've been writing.", "korean": "자네가 집필 중인
+'음유 시인' 책 말이야"},
+  {"english": "Its bootlicking idiocy is an affront to my ministry.", "korean": "그딴 골 빈 아첨은
+내 성무에 대한 모욕이야"},
+  {"english": "It… It's my duty to warn not only the public but…", "korean": "대중에게도 알려야 하고"},
+  {"english": "…my friends in the publishing world.", "korean": "출판계 지인들에게도
+알릴 생각이야"},
+  {"english": "It must be buried. You must be buried.", "korean": "책과 자네는
+그대로 매장당하겠지"},
+  {"english": "Exposed as the irrelevant clown that you are.", "korean": "한물간 광대란 걸
+만천하에 폭로 당했으니"},
+  {"english": "What the hell? What is even happening right now?", "korean": "이게 무슨…
+이게 무슨 일이에요?"},
+  {"english": "And, Vera.", "korean": "그리고 베라"},
+  {"english": "You are your father's nightmare.", "korean": "넌 네 아버지에게
+악몽 그 자체야"},
+  {"english": "He would be so ashamed.", "korean": "하늘에서
+널 수치로 여길걸"},
+  {"english": "Simone. I cannot heal a faithless woman.", "korean": "시몬, 난 믿음 없는
+여자는 못 고쳐"},
+  {"english": "I cannot help you.", "korean": "도울 수가 없어"},
+  {"english": "You said you could cast it out of me.", "korean": "병마를 쫓아내 주겠다
+약속했잖아요"},
+  {"english": "Mm, I promised you nothing.", "korean": "난 약속한 적 없어"},
+  {"english": "I've given you all of my savings.", "korean": "내 전 재산을
+당신에게 바쳤어요"},
+  {"english": "You cannot buy God's healing.", "korean": "주님의 치유는
+돈으로 살 수 없어"},
+  {"english": "You will never be healed.", "korean": "넌 낫지 않을 거야"},
+  {"english": "You will die in pain in the prison of that chair.", "korean": "휠체어란 감옥에서
+고통 속에 죽겠지"},
+  {"english": "Why are you doing this? I don't understand.", "korean": "왜 이러는 거예요?
+이해가 안 돼요"},
+  {"english": "-This is a joke. Right? A joke. -I am so confused.", "korean": "- 장난치시는 거죠?
+- 너무 헷갈려"},
+  {"english": "Is this payback for the Father Jud prayer meeting because he ambushed us.", "korean": "주드의 기도 모임 때문에?
+우리가 기습당한 거예요"},
+  {"english": "Father Jud's prayer meeting?", "korean": "주드 신부의 기도 모임?"},
+  {"english": "I have kept this church. I have fortified it with the truth of God.", "korean": "내가 주님의 진실로
+이 성당을 지켰거늘"},
+  {"english": "And now the betrayal to find my authority", "korean": "내 권위를 배신하고"},
+  {"english": "and faith and life itself challenged…", "korean": "신앙을 배신하고"},
+  {"english": "…and from inside my own sanctuary!", "korean": "내 삶에 도전하다니
+그것도 내 성역에서!"},
+  {"english": "Get out!", "korean": "꺼져!"},
+  {"english": "Weak.", "korean": "나약해"},
+  {"english": "All of you.", "korean": "전부 다"},
+  {"english": "You can't follow my path.", "korean": "너희들은 내 길을
+따라올 수 없어"},
+  {"english": "Yes, we are at war", "korean": "우린 전쟁 중이야"},
+  {"english": "and I cast you out of my fortress.", "korean": "너희를 내 요새에서
+추방하겠다"},
+  {"english": "You son of a bitch.", "korean": "개같은 자식"},
+  {"english": "On Easter Sunday, when the pews fill with townspeople,", "korean": "주님 부활 대축일에
+성당이 주민들로 가득 차면"},
+  {"english": "I will lay bare the sins of this flock.", "korean": "너희들의 죄악을
+낱낱이 밝히고"},
+  {"english": "Cut you loose and shake the dust of this place off of my sandals.", "korean": "너희와 이 성당과의
+연을 털어버릴 거야"},
+  {"english": "And to hell", "korean": "그러니 전부 다…"},
+  {"english": "with you all.", "korean": "지옥에나 가시게"},
+  {"english": "Well, glory be. That cleared the room.", "korean": "주님께 영광을!
+방이 싹 비워졌군요"},
+  {"english": "Cy.", "korean": "싸이"},
+  {"english": "Why'd he do that?", "korean": "윅스가 왜 그런 거죠?"},
+  {"english": "Cy. Tell me. What was happening?", "korean": "싸이, 말해봐요
+어떻게 된 거예요?"},
+  {"english": "Why'd he torch them all? Why would he do that?", "korean": "왜 신자들을
+배신한 거예요?"},
+  {"english": "Because I told him to.", "korean": "내가 그러라고 했으니까요"},
+  {"english": "When Vera told me the truth, I went and found him.", "korean": "베라에게 진실을 듣고
+찾아갔어요"},
+  {"english": "And he embraced me as a son for the first time in my life.", "korean": "처음으로 아들로서
+날 맞아주더군요"},
+  {"english": "He unburdened himself.", "korean": "그리고 진심을 털어놨어요"},
+  {"english": "I hate this place.", "korean": "난 여기가 싫다"},
+  {"english": "I hate this sad flock of losers.", "korean": "저 루저 떼도 싫고"},
+  {"english": "I want to get out.", "korean": "나가고 싶어"},
+  {"english": "And now, finally…", "korean": "이제야 마침내…"},
+  {"english": "I can.", "korean": "그럴 수 있어"},
+  {"english": "He told me,", "korean": "말하기를…"},
+  {"english": "his grandfather's family fortune, lost all these years,", "korean": "자기 조부의 유산이
+오래전 사라졌는데"},
+  {"english": "he told me he found it. Just this week.", "korean": "바로 이번 주에
+찾아냈대요"},
+  {"english": "No. No, that money is gone.", "korean": "아니, 그 돈은 사라졌어"},
+  {"english": "Nobody knows where Prentice put it, but it's gone without a trace.", "korean": "프렌티스가 어디 뒀는지
+흔적도 없이 사라졌어"},
+  {"english": "He told me he found it.", "korean": "찾았다고 했다니까"},
+  {"english": "He was gonna shutter this dump and retire in filthy wealth.", "korean": "이 쓰레기장을 닫고
+부자로 은퇴하겠다고"},
+  {"english": "And I told him, \"Are you nuts?", "korean": "그래서 내가 그랬죠
+'정신 나갔어요?'"},
+  {"english": "Retire? Do you know the power of what you do on that stage?", "korean": "은퇴요? 강단에서
+이런 힘을 발휘하시는데?"},
+  {"english": "I've shrunk the flock.", "korean": "신자 수도 줄었어"},
+  {"english": "No. You've radicalized them.", "korean": "아뇨, 급진화시킨 거죠"},
+  {"english": "That is power.", "korean": "그게 힘이에요"},
+  {"english": "In a small town, there are only so many witches to burn and zealots to activate.", "korean": "작은 마을에선
+태워 죽일 마녀도 적고 광신도도 적어요"},
+  {"english": "Your flame lacks fuel.", "korean": "당신의 불꽃은
+연료가 부족해요"},
+  {"english": "But on the Internet,", "korean": "하지만 인터넷에선…"},
+  {"english": "wildfire.", "korean": "들불이 되죠"},
+  {"english": "This money.", "korean": "이 돈"},
+  {"english": "Your cult of personality. Are you kidding me?", "korean": "당신에 대한 숭배
+이걸 그냥 버려요?"},
+  {"english": "Give me four years.", "korean": "4년만 주세요"},
+  {"english": "You could be president.", "korean": "대통령도 될 수 있어요"},
+  {"english": "Together we can build a real empire.", "korean": "함께 진짜 제국을
+만드는 거예요"},
+  {"english": "As father and son.", "korean": "아버지와 아들로서"},
+  {"english": "Like in Star Wars?", "korean": "'스타워즈'처럼요?"},
+  {"english": "-Yeah. Exactly, like the Rebels. -Oh.", "korean": "네, 근데 반란군이요"},
+  {"english": "His ministry and my political instincts fueled by enough money.", "korean": "그 강론과 내 정무 감각에
+돈까지 더해진다면"},
+  {"english": "Can you imagine what we could do in Christ's name?", "korean": "주님의 이름으로
+못 할 게 있겠어요?"},
+  {"english": "Yeah. Yeah, I think I can.", "korean": "하긴 그렇네요"},
+  {"english": "First, I told him, and I'll admit this is a little personal,", "korean": "사적인 감정도
+없었다곤 못 하지만"},
+  {"english": "first I told him we need to burn this flock.", "korean": "우선 이 신자들을
+끝장내라고 했어요"},
+  {"english": "They're a liability.", "korean": "짐 덩어리예요"},
+  {"english": "If they associate themselves with us,", "korean": "우리와 엮이려 하거나"},
+  {"english": "show up on cable news, even want a place in this thing…", "korean": "뉴스에 나가거나
+숟가락 얹으려 들면"},
+  {"english": "We need to burn them off like leeches.", "korean": "거머리 떼어내듯
+불로 지져야 해요"},
+  {"english": "That's why he torched them all.", "korean": "그래서 공격한 거군요"},
+  {"english": "'Cause of your petty vindictiveness.", "korean": "당신의 옹졸한
+앙심 때문에"},
+  {"english": "One of them might have killed him for it. You know that, right?", "korean": "그 때문에 살인이
+벌어진 걸지도 몰라요"},
+  {"english": "Getting back to this vast fortune.", "korean": "그 막대한 유산
+얘기로 돌아가서"},
+  {"english": "So it's yours now?", "korean": "그게 이제
+당신 건가요?"},
+  {"english": "-Technically, yes. -Technically?", "korean": "- 법적으론 그렇죠
+- 법적으론?"},
+  {"english": "-He didn't tell you where it was. -No.", "korean": "- 어디 있는지 못 들었군요
+- 네"},
+  {"english": "His accounts are empty. There's nothing.", "korean": "윅스의 잔고는
+텅 비어 있어요"},
+  {"english": "So where is it?", "korean": "그럼 어딜까요?"},
+  {"english": "And then, I realized, 50 years ago,", "korean": "그때 깨달았죠
+50년 전이라면"},
+  {"english": "what was the safest way for Prentice to hide $80 million?", "korean": "8천만 달러를 숨기기
+가장 안전한 곳은?"},
+  {"english": "-A Swiss bank account. -Aha!", "korean": "스위스 은행이겠지"},
+  {"english": "And so all you need to do is find that account number.", "korean": "그럼 계좌 번호만
+찾으면 되는군요"},
+  {"english": "No luck there?", "korean": "못 찾았어요?"},
+  {"english": "It has to be written down somewhere.", "korean": "어디 써놨을 거예요"},
+  {"english": "Martha files everything and it isn't here.", "korean": "마사가 다 정리하는데
+여기 없더라고요"},
+  {"english": "I don't know.", "korean": "모르겠어요"},
+  {"english": "Here. I thought it might be a code because he kept saying,", "korean": "이게 암호 같긴 해요
+계속 그랬거든요"},
+  {"english": "Eve's Apple would be restored to the tree.", "korean": "'이브의 사과가
+다시 나무에 열린다'"},
+  {"english": "That was a thing. As if Eve's Apple is the fortune.", "korean": "마치 '이브의 사과'가
+유산인 것처럼"},
+  {"english": "But a Swiss account, we're looking for 19 numbers,", "korean": "근데 스위스 계좌면
+19자리여야 해요"},
+  {"english": "so it doesn't work.", "korean": "이건 안 맞죠"},
+  {"english": "Vera, did he ever tell you anything?", "korean": "베라, 뭐 못 들었어?"},
+  {"english": "Even if he did, I would go to my grave before giving it to you.", "korean": "들었어도 너한테 주느니
+무덤까지 가져가지"},
+  {"english": "Yeah.", "korean": "그래"},
+  {"english": "You'd have done anything to keep the prodigal son from getting the fortune.", "korean": "돌아온 탕자가
+유산을 받게 되면"},
+  {"english": "It burns you up.", "korean": "속이 쓰릴 테니까"},
+  {"english": "You bitter hag.", "korean": "악독한 할망구"},
+  {"english": "That money", "korean": "그 돈은…"},
+  {"english": "is one psalm in the Bible of my bitterness, you fucking child.", "korean": "내 고난사에 비하면
+시편 한 구절에 불과해 이 한심한 애새끼야"},
+  {"english": "You should come and get your shit, it'll be out on the street.", "korean": "네 짐이나 챙겨 가
+내다 버리기 전에"},
+  {"english": "You. You're a detective. I'll pay you. I don't care, this is very important,", "korean": "당신 탐정이잖아요
+돈 낼 테니 말해봐요"},
+  {"english": "my inheritance and future political career depends on it.", "korean": "유산과 정치 경력이
+여기 달렸어요"},
+  {"english": "Can you think of anything", "korean": "'이브의 사과'라면"},
+  {"english": "related to Eve's Apple that might contain that number?", "korean": "뭐 떠오르는
+숫자 없을까요?"},
+  {"english": "But if you think of anything, you'll call me?", "korean": "뭐든 떠오르면
+전화 줄 거죠?"},
+  {"english": "-Oh, yeah. You bet. -All right.", "korean": "- 네, 그러죠
+- 그래요"},
+  {"english": "We should look everywhere.", "korean": "샅샅이 뒤져봐야 해요"},
+  {"english": "It might be, uh, sewn in the lining.", "korean": "안감에 꿰매져 있거나"},
+  {"english": "Etched in the metal.", "korean": "쇠붙이에 각인됐거나"},
+  {"english": "This is hollow.", "korean": "안이 비었어요"},
+  {"english": "Yeah. Do it.", "korean": "네, 하세요"},
+  {"english": "Remind me to file this.", "korean": "이거 서류철 하라고
+얘기해 줘요"},
+  {"english": "File that.", "korean": "서류철 해요"},
+  {"english": "-It doesn't make sense. -I know.", "korean": "- 앞뒤가 안 맞아요
+- 알아요"},
+  {"english": "An 80-million-dollar fortune.", "korean": "자그마치
+8천만 달러잖아요"},
+  {"english": "But if Eve's Apple is the fortune", "korean": "'이브의 사과'가 유산이고"},
+  {"english": "and it's not a pile of cash in a Swiss account somewhere, what is it?", "korean": "계좌 속 돈이 아니면
+대체 뭐죠?"},
+  {"english": "What?", "korean": "왜요?"},
+  {"english": "They must have misprinted the date on this.", "korean": "날짜 오타가 있는데요"},
+  {"english": "It says the crypt opening thing was ordered last Wednesday.", "korean": "묘실 여는 장비가
+지난 수요일에 예약됐어요"},
+  {"english": "That can't be right.", "korean": "착오겠죠"},
+  {"english": "Who would preorder burial equipment for a man who isn't dead?", "korean": "사람이 죽지도 않았는데
+안장 예약을 해요?"},
+  {"english": "Someone who knew with great certainty when their day and hour would come.", "korean": "때를 확실하게
+알고 있던 사람이겠군요"},
+  {"english": "Give me that.", "korean": "줘봐요"},
+  {"english": "Oh, that's computer printed. That's not a misprint. That's it.", "korean": "컴퓨터로 뽑은 거예요
+그냥 오타가 아니에요"},
+  {"english": "Whoever called in that order, that's the key.", "korean": "그걸 예약한 사람이
+열쇠예요"},
+  {"english": "Okay. Yeah. Yeah.", "korean": "네, 네"},
+  {"english": "Steel Wheels Construction. This is Louise.", "korean": "'스틸 휠스 건설'
+루이스예요"},
+  {"english": "Hello, Louise. It's Father Jud from Perpetual Fortitude.", "korean": "안녕하세요
+성모 성당 주드 신부예요"},
+  {"english": "-Oh. Hello. -Hi, Louise.", "korean": "- 안녕하세요
+- 안녕하세요"},
+  {"english": "We had a piece of your construction equipment here today.", "korean": "오늘 중장비 하나가
+여기 왔었어요"},
+  {"english": "-Uh, a forklift to open a, um… a crypt. -Oh, yeah. I know.", "korean": "- 묘실 여는 지게차요
+- 네, 알아요"},
+  {"english": "It's not too often we get a crypt opening order.", "korean": "묘실 여는 일은
+흔치 않으니까요"},
+  {"english": "Great. So I need to know--", "korean": "네, 궁금한 건…"},
+  {"english": "I actually processed that order. I do all the processing.", "korean": "예약 제가 처리했어요
+제가 다 하거든요"},
+  {"english": "Yeah. What I need to know, Louise, is--", "korean": "네, 제가 궁금한 건…"},
+  {"english": "-I run this place with my brother James. -Right.", "korean": "- 오빠랑 같이 운영해요
+- 네"},
+  {"english": "-He takes orders but I process them. -Yeah. Right.", "korean": "- 오빠는 예약만 받고…
+- 네"},
+  {"english": "So the reason I'm calling, Louise, is to--", "korean": "연락드린 이유는…"},
+  {"english": "I've been to that church of yours, but I don't think you were there.", "korean": "그 성당 갔었는데
+신부님은 기억에 없네요"},
+  {"english": "-No, I… I'm new, relatively new here. -Congratulations.", "korean": "- 네, 최근에 왔어요
+- 축하드려요"},
+  {"english": "-Louise, I… I have to ask… -No, it was an older guy.", "korean": "- 루이스, 근데…
+- 나이 든 분 계셨는데"},
+  {"english": "-Father… Is he… -Monsignor, Monsignor.", "korean": "- 그 신부님이…
+- 몬시뇰요"},
+  {"english": "-Father Monsignor, okay, well… -Louise--", "korean": "- 몬시뇰 신부님이셨구나
+- 루이스"},
+  {"english": "He was preaching when I went and I gotta tell you, that is not a nice man.", "korean": "강론을 들어 보니까
+성격 있으시더라고요"},
+  {"english": "-But I am sorry that he… -Okay. …yikes, died and, you know, for all y'all's loss…", "korean": "그래도 돌아가셨다니
+마음이 안 좋고…"},
+  {"english": "Yeah, it's a terrible tragedy for everyone, Louise.", "korean": "네, 모두에게
+비극적인 일이죠"},
+  {"english": "Can I… I have to, uh, interrupt.", "korean": "끼어들어도 될까요?"},
+  {"english": "-I have a question. -Yeah.", "korean": "- 궁금한 게 있어요
+- 네"},
+  {"english": "Uh, the order for the forklift. I need to know who placed the order.", "korean": "지게차 예약한 사람이
+누군지 궁금해서요"},
+  {"english": "-James takes the orders and… -James takes the orders.", "korean": "- 제임스 오빠가 받았는데…
+- 제임스가 받았대요"},
+  {"english": "-…he's left for the day. -Can I have James' number?", "korean": "- 아까 퇴근했어요
+- 전화번호 좀 주실래요?"},
+  {"english": "This is very important. We need to find out who placed that order.", "korean": "아주 중요한 일이라
+예약자를 알아야 해서요"},
+  {"english": "-No, no. I don't think I can do that… -No, it's very important.", "korean": "- 아뇨, 그건 좀…
+- 정말 중요한 일이에요"},
+  {"english": "-Excuse me, Father. -It's very--", "korean": "- 잠깐만요, 신부님
+- 정말…"},
+  {"english": "What I can do, as I was saying,", "korean": "그럼 그러지 마시고"},
+  {"english": "is I can get that information for you and then I will give you", "korean": "제가 오빠한테 물어보고
+다시 연락드릴게요"},
+  {"english": "-a buzz back. -That's it. That's great.", "korean": "네, 좋아요"},
+  {"english": "And if you could call James now, I would appreciate it so much.", "korean": "지금 알아봐 주시면
+정말 감사하겠어요"},
+  {"english": "-Thank you, Louise. -And she'll call you back.", "korean": "- 감사해요
+- 전화 달라고 하세요"},
+  {"english": "I will. Hey, Father, could I ask you something?", "korean": "신부님, 하나만
+부탁드려도 될까요?"},
+  {"english": "Yeah, it's… Though, I mean…", "korean": "네, 근데 지금…"},
+  {"english": "Well, if you can make it quick.", "korean": "짧게 말씀해 주세요"},
+  {"english": "-This is a priority for us right now. -Maybe she could call you back and--", "korean": "- 지금은 이게 최우선이라…
+- 다시 거시라고…"},
+  {"english": "Father Jud would you… Could you…", "korean": "신부님, 괜찮으시면…"},
+  {"english": "Louise?", "korean": "루이스?"},
+  {"english": "Oh, God.", "korean": "어떡하지…"},
+  {"english": "Louise?", "korean": "루이스?"},
+  {"english": "Will you pray for me?", "korean": "절 위해
+기도해 주시겠어요?"},
+  {"english": "Yeah, of course.", "korean": "네, 그럼요"},
+  {"english": "-Can I ask what for? -Uh…", "korean": "어떤 일로
+기도해 드릴까요?"},
+  {"english": "It's, uh, my mother.", "korean": "어머니 때문에요"},
+  {"english": "She's sick?", "korean": "편찮으세요?"},
+  {"english": "Yeah.", "korean": "네"},
+  {"english": "Um, she's in hospice.", "korean": "호스피스 병동에 계세요"},
+  {"english": "I'm so sorry, Louise.", "korean": "힘드시겠어요"},
+  {"english": "Uh, she won't talk to me.", "korean": "저랑 말도
+안 하려 하세요"},
+  {"english": "We fought last time we talked.", "korean": "저번에 통화하면서
+싸웠거든요"},
+  {"english": "Uh, she has a tumor in her brain that's affecting her,", "korean": "뇌종양 때문에
+온전치 않으셔서"},
+  {"english": "and it's making her say really terrible things,", "korean": "격하고 모진 말을
+자꾸 하시는데"},
+  {"english": "and so I said bad things back", "korean": "제가 못 참고
+받아쳤거든요"},
+  {"english": "and now I'm afraid that that's gonna be the last thing", "korean": "서로의 마지막 말이
+그게 될까 봐"},
+  {"english": "that we ever say to each other.", "korean": "너무 무서워요"},
+  {"english": "Father, I, um…", "korean": "신부님, 저는…"},
+  {"english": "I'm feeling pretty alone, um, right now.", "korean": "혼자 된 기분이에요"},
+  {"english": "I'm so sorry, Louise.", "korean": "참 힘드시겠어요"},
+  {"english": "You're not alone.", "korean": "혼자가 아니에요"},
+  {"english": "I'm right here.", "korean": "제가 여기 있잖아요"},
+  {"english": "I'm here.", "korean": "여기 있어요"},
+  {"english": "Can you tell me your mother's name?", "korean": "어머님 성함을
+말씀해 주시겠어요?"},
+  {"english": "I pray that Barbara may feel her daughter's love.", "korean": "바버라가 딸의 사랑을
+느끼게 하시고"},
+  {"english": "That it will comfort her in this time, and, Lord, I pray for Louise.", "korean": "위안을 찾게 해주소서
+루이스를 위해 기도하나니"},
+  {"english": "Be with her and give her wisdom and guidance.", "korean": "늘 함께하시며
+지혜로 이끄소서"},
+  {"english": "Hold her in your healing arms and let her know she is loved.", "korean": "치유하는 팔로 품으사
+사랑받고 있음을 알도록"},
+  {"english": "She is not alone.", "korean": "혼자가 아님을
+알도록 하소서"},
+  {"english": "This we pray through Christ our Lord. Amen.", "korean": "우리 주 그리스도의
+이름으로 기도하나이다, 아멘"},
+  {"english": "Okay, Louise.", "korean": "루이스"},
+  {"english": "You have my number. Any time, day or night,", "korean": "이게 제 번호니까
+언제든 전화하세요"},
+  {"english": "I'm here for you.", "korean": "제가 곁에 있을게요"},
+  {"english": "This church is here for you. Bless you. Okay.", "korean": "성당이 함께할게요
+주님의 축복이 함께하길"},
+  {"english": "Storm. I came to close up.", "korean": "폭우가 쏟아져서
+문 닫으러 왔어요"},
+  {"english": "I'll get the church. You take care of the rectory.", "korean": "성당 가볼게요
+사제관 부탁드려요"},
+  {"english": "Don't follow me, Blanc. I'm done.", "korean": "따라오지 마세요
+전 그만할게요"},
+  {"english": "And, uh, why exactly?", "korean": "왜 그만두시죠?"},
+  {"english": "I've had a \"road to Damascus\" thing.", "korean": "'다마스쿠스로 가는 길'을
+겪고 깨달았어요"},
+  {"english": "Paul had a holy revelation on the road to Damascus.", "korean": "바오로는 다마스쿠스로 가다가
+거룩한 계시를 받았죠"},
+  {"english": "Yes, I know. He was struck blind and all that hogwash.", "korean": "알아요, 눈이 멀었느니
+어쩌니 하는 이야기"},
+  {"english": "Probably just a case of pink eye.", "korean": "그냥 결막염이었을 겁니다"},
+  {"english": "But he was not on the verge of solving a murder when it happened.", "korean": "그 사람은 살인 수사
+도중이진 않았잖아요"},
+  {"english": "I mean, what do you think we're doing here?", "korean": "우리가 지금 하는 게
+뭐 같아요?"},
+  {"english": "Why do you think I became a priest? No bullshit. Really. Why?", "korean": "제가 왜 사제가 됐을까요?
+미사여구 빼고 진짜로"},
+  {"english": "You felt guilt.", "korean": "죄책감 때문이었겠죠"},
+  {"english": "For taking a life. And the church,", "korean": "생명을 빼앗았잖아요
+그런데 교회가"},
+  {"english": "it offered you a place to hide and a clear method", "korean": "숨을 장소와
+죄 사함 받을 방법을"},
+  {"english": "to give you a sense of absolution.", "korean": "제시해 줬으니까요"},
+  {"english": "The guy I killed in the ring, I hated him.", "korean": "링에서 죽인 사람
+제가 싫어했었어요"},
+  {"english": "I remember, I knew he was in trouble", "korean": "이상이 있다는 걸
+알면서도"},
+  {"english": "and I kept going and going until I felt him break.", "korean": "부서질 때까지
+때리고 또 때렸어요"},
+  {"english": "It wasn't an accident. I killed him with hate in my heart.", "korean": "사고가 아니었어요
+증오로 죽인 거지"},
+  {"english": "There's no hiding from that, there's no solving it.", "korean": "그건 숨거나 해결할 수가
+없는 문제라고요"},
+  {"english": "God didn't hide me or fix me. He loves me when I'm guilty.", "korean": "주님은 절 숨겨주시거나
+고치지 않으시고 죄인인 채로 사랑하세요"},
+  {"english": "That's what I should be doing for these people.", "korean": "저도 이 사람들에게
+그래야 해요"},
+  {"english": "Not this whodunit game.", "korean": "범인 찾기 게임을
+할 게 아니라"},
+  {"english": "No, now wait a minute.", "korean": "아뇨, 잠깐만요"},
+  {"english": "Excuse me. Excuse me, I--", "korean": "잠깐만요, 잠깐만요"},
+  {"english": "Would you look at me when I'm talking to you?", "korean": "사람이 말을 하면
+좀 쳐다볼래요?"},
+  {"english": "We're looking for a murderer. This is not a game.", "korean": "살인범을 찾는 거지
+게임이 아니에요"},
+  {"english": "It is a game!", "korean": "게임이에요!"},
+  {"english": "Solving it, winning it.", "korean": "해결하고 이겨서!"},
+  {"english": "Getting your big checkmate moment.", "korean": "그 잘난 체크메이트의
+순간을 얻는 게임!"},
+  {"english": "And by using me in it, you're setting me against my real and only purpose in life.", "korean": "절 이용하고 제 소명을
+저버리게 하잖아요"},
+  {"english": "Which is not to fight the wicked and bring them to justice,", "korean": "저는 악인을 처단하고
+죗값을 치르게 하기보단"},
+  {"english": "but to serve them and bring them to Christ.", "korean": "그들을 섬기고
+주님께 인도해야 해요"},
+  {"english": "Otherwise, I'm just as bad as Wicks.", "korean": "이러면 윅스와
+다를 게 없어요"},
+  {"english": "Making it about me and not Jesus.", "korean": "나를 그리스도와
+동일시하는 거라고요"},
+  {"english": "Listen, you don't have to understand, Blanc.", "korean": "이해해 달란 말은
+안 할게요"},
+  {"english": "But just please,", "korean": "부디 제발…"},
+  {"english": "please, please, please let me be.", "korean": "제발 제발 놔주세요"},
+  {"english": "-Can you say that again? -No.", "korean": "- 다시 말해보시겠어요?
+- 싫어요"},
+  {"english": "About making it about you, not Jesus. Like Wicks, you said.", "korean": "자신을 그리스도와
+동일시하는 거랬잖아요"},
+  {"english": "Father, this is important.", "korean": "신부님, 중요한 일이에요"},
+  {"english": "Help me understand!", "korean": "이해하게 도와주세요!"},
+  {"english": "We are here to serve the world, not beat it.", "korean": "우린 세상을 섬기러 왔지
+싸우러 온 게 아니에요"},
+  {"english": "-That's what Christ did. -So?", "korean": "- 그리스도께선 그러셨어요
+- 그래서요?"},
+  {"english": "So when Wicks was talking about fighting the world for Christ's sake,", "korean": "윅스는 그리스도를 대신해
+세상과 싸운다 했지만"},
+  {"english": "he wasn't talking about Christ, he was talking about his own ego.", "korean": "그리스도가 아니라
+자기를 위한 거였어요"},
+  {"english": "And power. He was never talking about Christ.", "korean": "자기 권력을 위한 거였지
+그리스도 얘기가 아니었어요"},
+  {"english": "Yes, over and over he talked about Christ rising in power.", "korean": "네, 내내 그리스도가
+권능으로 부활하고"},
+  {"english": "Getting his revenge on the unfaithful.", "korean": "불충한 자들에게
+복수할 거라 했죠"},
+  {"english": "Eve's Apple is the treasure.", "korean": "이브의 사과가 보물이라면"},
+  {"english": "Eve's Apple restored to the tree.", "korean": "'이브의 사과가
+다시 나무에 열린다'"},
+  {"english": "Now, what does that mean?", "korean": "이건 무슨 뜻일까요?"},
+  {"english": "Blanc. I don't know.", "korean": "블랑, 모르겠어요"},
+  {"english": "And I don't care.", "korean": "그리고 관심도 없어요"},
+  {"english": "That'll be Geraldine coming for her update on the case.", "korean": "제럴딘 서장이
+경과 보고받으러 왔겠죠"},
+  {"english": "Now, Father, you're right.", "korean": "신부님, 맞는 말씀이에요"},
+  {"english": "This is my game, not yours.", "korean": "이건 신부님이 아니라
+제 게임이에요"},
+  {"english": "Why don't you head back to the rectory? I'll handle her.", "korean": "서장님은 제게 맡기고
+사제관으로 돌아가시죠"},
+  {"english": "Thank you.", "korean": "감사해요"},
+  {"english": "Make sure the door's shut when you leave.", "korean": "나가실 때
+문 잘 닫으시고요"},
+  {"english": "Hope you catch your killer, Blanc.", "korean": "범인 꼭 잡으시길
+빌게요"},
+  {"english": "Thank you. I… I will.", "korean": "감사합니다, 잡아야죠"},
+  {"english": "Father Jud?", "korean": "주드 신부님?"},
+  {"english": "-Father Jud. -He's not here.", "korean": "- 주드 신부님
+- 여기 없어요"},
+  {"english": "Come.", "korean": "와봐"},
+  {"english": "I want you to search those back rooms and that closet thing too.", "korean": "뒷방이랑 창고도
+전부 수색해"},
+  {"english": "It's good, right?", "korean": "책 괜찮죠?"},
+  {"english": "Great, actually.", "korean": "훌륭하더군요"},
+  {"english": "Especially the part where Gideon Fell walks you through", "korean": "기디언 펠이
+밀실 범죄의 해법들을"},
+  {"english": "the possible solutions of a locked-door crime.", "korean": "하나씩 설명하는
+부분은 특히"},
+  {"english": "You covered three of them, then you stopped.", "korean": "탐정님은 세 개만 하고
+멈추셨잖아요"},
+  {"english": "Now, having read the fourth, I know why.", "korean": "네 번째를 읽으니
+이유를 알겠더군요"},
+  {"english": "See, I rewatched the video and I realized something.", "korean": "동영상을 다시 보다가
+뭔가 깨달았어요"},
+  {"english": "From the moment Jud enters the closet,", "korean": "주드가 창고로
+들어간 순간부터"},
+  {"english": "until the first of the flock has a line of sight into that closet", "korean": "신자들이 몰려와
+창고를 볼 때까지"},
+  {"english": "is nine seconds.", "korean": "9초가 걸렸어요"},
+  {"english": "Nine seconds alone and unseen.", "korean": "시선을 피해
+혼자 9초나 있었죠"},
+  {"english": "Plenty of time to do the deed with a concealed knife.", "korean": "숨겨둔 칼로 살해하기
+충분한 시간이에요"},
+  {"english": "That's how it was done, right?", "korean": "그렇게 한 거죠?"},
+  {"english": "No games.", "korean": "장난질 말고"},
+  {"english": "No bullshit. That's how it was done.", "korean": "헛수작도 말아요
+이렇게 된 거예요"},
+  {"english": "Yes.", "korean": "맞습니다"},
+  {"english": "And you knew. You knew all along and you toyed with that poor kid", "korean": "처음부터 알고 있었으면서
+그 불쌍한 젊은이를"},
+  {"english": "-like a cat with a mouse. -No.", "korean": "- 고양이가 쥐 다루듯…
+- 아닙니다"},
+  {"english": "I don't have the whole picture just yet.", "korean": "아직 그림 전체를
+다 본 게 아니에요"},
+  {"english": "-If you could give me a little more time… -No.", "korean": "- 시간을 더 주시면…
+- 아뇨"},
+  {"english": "-I'm gonna be able to get-- -No!", "korean": "- 제가 분명히…
+- 아뇨!"},
+  {"english": "I found my killer and I'm bringing him in.", "korean": "범인 찾았으니까
+연행할 거예요"},
+  {"english": "Where is he?", "korean": "어디 있죠?"},
+  {"english": "Sam!", "korean": "샘!"},
+  {"english": "Who's there?", "korean": "거기 누굽니까?"},
+  {"english": "Wait!", "korean": "기다려요!"},
+  {"english": "Blanc?", "korean": "블랑?"},
+  {"english": "Here.", "korean": "여기예요"},
+  {"english": "Oh, shit. Who's that?", "korean": "젠장, 누구예요?"},
+  {"english": "The groundskeeper, Samson.", "korean": "정원사 샘슨이에요"},
+  {"english": "What the hell happened?", "korean": "뭐가 어떻게 된 거예요?"},
+  {"english": "Mm. Yeah.", "korean": "그렇군요"},
+  {"english": "Okay.", "korean": "좋아요"},
+  {"english": "Okay, Wicks was 100% medically dead dead.", "korean": "윅스는 의학적으로
+100% 사망했어요"},
+  {"english": "I mean, we know this, I'm just…", "korean": "그건 확실한데…"},
+  {"english": "just saying, right?", "korean": "확실한 거 맞죠?"},
+  {"english": "Right.", "korean": "네"},
+  {"english": "Okay, then I can also say out loud,", "korean": "그럼 자신 있게
+말해도 되겠네요"},
+  {"english": "a man can't just rise from the dead.", "korean": "사람이 갑자기
+부활할 순 없어요"},
+  {"english": "I mean, there's obviously some Scooby-Doo shit going on here.", "korean": "뭔가 허무맹랑한 일이
+벌어지고 있는 거죠"},
+  {"english": "Scooby-Dooby-Doo.", "korean": "허무맹랑이라"},
+  {"english": "Praise to God! Praise and glory to the Almighty!", "korean": "주님을 찬양하라!
+전능하신 주를 찬양하라!"},
+  {"english": "Praise Him!", "korean": "찬양하라!"},
+  {"english": "Praise God! Praise and glory to the Almighty.", "korean": "주님을 찬양하라!
+전능하신 주를 찬양하라!"},
+  {"english": "-He hath raised His Son. -Hey, Ritz.", "korean": "- 아들을 부활시키셨도다
+- 리츠"},
+  {"english": "Set a perimeter on the road.", "korean": "도로 쪽에
+경계선 설치해"},
+  {"english": "News is gonna spread fast and I don't want any lookie-loos.", "korean": "곧 소문 퍼지면
+구경꾼 몰려들 거야"},
+  {"english": "-You got it. -Chief!", "korean": "- 알겠습니다
+- 서장님!"},
+  {"english": "What?", "korean": "뭐야?"},
+  {"english": "That motion-detector light there, it's also a camera.", "korean": "저 센서 등에
+카메라도 달려 있어요"},
+  {"english": "But it's not hooked up to anything.", "korean": "근데 어디에
+연결돼 있진 않아요"},
+  {"english": "A camera, huh?", "korean": "카메라?"},
+  {"english": "I don't know. Maybe it's recording something on a chip inside.", "korean": "내장 칩 같은 게
+있을지도 몰라"},
+  {"english": "Why don't you bring it into the media lab?", "korean": "영상 분석실로 가져가"},
+  {"english": "Hallelujah, praise God.", "korean": "할렐루야
+주를 찬양하라"},
+  {"english": "He has raised up His servant from the dead.", "korean": "주님의 종을 죽음에서
+일으키셨도다"},
+  {"english": "Hey, do me a favor? Tape off this entire area, down to the grove.", "korean": "저기 숲까지
+출입 통제선 설치해"},
+  {"english": "-Got it. -It's a homicide scene.", "korean": "- 알겠습니다
+- 살인 현장이야"},
+  {"english": "The groundskeeper is dead.", "korean": "정원사가 죽었어"},
+  {"english": "No! Please!", "korean": "안 돼! 제발!"},
+  {"english": "-Oh, shit. -No! No, no, no!", "korean": "- 젠장
+- 안 돼!"},
+  {"english": "Can I get some help?", "korean": "좀 도와줄래?"},
+  {"english": "-Get help! Martha. -No! Oh, no, no!", "korean": "- 일으켜, 마사
+- 안 돼!"},
+  {"english": "-Martha, you need to back up. -Oh, no!", "korean": "- 떨어지셔야 해요
+- 안 돼"},
+  {"english": "Martha…", "korean": "마사…"},
+  {"english": "Flee into the dark, you murderer!", "korean": "어둠 속으로 도망쳐라!
+이 살인자여!"},
+  {"english": "But he has returned!", "korean": "그분께서 돌아오셨다"},
+  {"english": "And he brings vengeance! He brings death!", "korean": "복수와 죽음을
+가져오셨느니라!"},
+  {"english": "This is Father Jud.", "korean": "주드 신부예요"},
+  {"english": "Oh, Father Jud, it's Louise. How you doing?", "korean": "신부님, 루이스예요
+안녕하시죠?"},
+  {"english": "Yeah… Hi, Louise.", "korean": "안녕하세요, 루이스"},
+  {"english": "I… I hope it's not too late, but you said it was urgent,", "korean": "늦은 시간에 죄송하지만
+급하다고 하셔서요"},
+  {"english": "so I just wanted to tell you…", "korean": "제가 알아봤는데"},
+  {"english": "I spoke to James and the order for the forklift", "korean": "오빠한테 지게차 예약
+누가 했냐고 했더니"},
+  {"english": "was actually placed by Monsignor Wicks.", "korean": "몬시뇰 윅스가
+직접 하셨다는데요"},
+  {"english": "He spoke to James directly about it, so I do hope that this clears things up.", "korean": "오빠랑 직접 통화했대요
+해결되셨을지 모르겠네요"},
+  {"english": "Hey, God bless you, Father, and you have yourself a good night, okay?", "korean": "은총이 함께하시길
+좋은 밤 보내세요"},
+  {"english": "Uh… Yeah.", "korean": "네"},
+  {"english": "Yeah, you too, Louise.", "korean": "당신도요"},
+  {"english": "Jeez.", "korean": "돌겠네"},
+  {"english": "Yes?", "korean": "네?"},
+  {"english": "Slow down, Martha. What?", "korean": "천천히요, 마사
+뭐라고요?"},
+  {"english": "What?", "korean": "네?"},
+  {"english": "-It's a miracle. -Bullshit.", "korean": "- 기적이에요
+- 웃기지 마요"},
+  {"english": "No, it happened. Martha said the tomb is empty.", "korean": "진짜라니까요
+무덤이 비어 있대요"},
+  {"english": "I'm calling everyone. I'm on my way now.", "korean": "나도 지금 가면서
+사방에 전화 중이에요"},
+  {"english": "Did you, uh…", "korean": "혹시…"},
+  {"english": "What are you doing? You don't smoke.", "korean": "뭐 하는 거야?
+담배 안 피우잖아"},
+  {"english": "I did.", "korean": "피웠었어"},
+  {"english": "I smoked for 15 years.", "korean": "15년이나"},
+  {"english": "Did Lee call you? Did he tell you?", "korean": "리한테 전화 왔어?
+얘기 들었어?"},
+  {"english": "Yep.", "korean": "응"},
+  {"english": "Okay. Well, I'm gonna go witness a miracle.", "korean": "난 기적을
+목격하러 가니까"},
+  {"english": "You enjoy your cigarette indoors.", "korean": "실내 흡연 즐기시든가"},
+  {"english": "Praise be.", "korean": "찬양하라"},
+  {"english": "It's accomplished.", "korean": "이루어졌도다"},
+  {"english": "Come on.", "korean": "제발"},
+  {"english": "Come on, it's…", "korean": "제발 좀…"},
+  {"english": "He's got it.", "korean": "찾아냈어요"},
+  {"english": "All right, so… it's not great quality…", "korean": "일단 화질이
+좋진 않지만…"},
+  {"english": "-It's fine. -…but, uh…", "korean": "- 괜찮아
+- 그래도…"},
+  {"english": "What am I looking at here?", "korean": "근데 이게 뭐예요?"},
+  {"english": "Okay.", "korean": "됐어"},
+  {"english": "Um, yeah, so, it records anytime there's motion", "korean": "행동을 감지하면
+자동 녹화 하는데요"},
+  {"english": "and this clip is four seconds later.", "korean": "이건 4초 후에
+녹화된 거예요"},
+  {"english": "Okay?", "korean": "봤어요?"},
+  {"english": "Prints from the gardening tool.", "korean": "낫에서 나온 지문이에요"},
+  {"english": "We didn't run the full database check, just the suspects you questioned.", "korean": "일단 말씀하신 용의자들만
+대조해 봤어요"},
+  {"english": "It's Father Jud.", "korean": "주드 신부예요"},
+  {"english": "Where is he?", "korean": "어디 있죠?"},
+  {"english": "I sincerely wish I knew.", "korean": "나도 진짜 알고 싶군요"},
+  {"english": "Blanc. Blanc!", "korean": "블랑, 블랑!"},
+  {"english": "I'm gonna do it. I'm gonna… turn myself--", "korean": "저 가야 돼요
+자수하러 가야…"},
+  {"english": "-…388. -388, en route.", "korean": "- 388
+- 출동 중"},
+  {"english": "-I'm turning myself in. -No you are not.", "korean": "- 자수할 거예요
+- 안 됩니다"},
+  {"english": "Skimbleshanks, the railway cat!", "korean": "기차에서 일하는 고양이
+스킴블샹크스"},
+  {"english": "I did it. I killed Samson. I'm guilty. I have to confess.", "korean": "제가 샘슨을 죽였어요
+자백해야 한다고요"},
+  {"english": "-Let me out. -Listen.", "korean": "- 내보내 줘요
+- 잠깐만요"},
+  {"english": "You're gonna tell me exactly what happened, but right now,", "korean": "어떻게 된 건지
+자세하게 말하고 당장은 닥터 냇의
+집으로 안내해요"},
+  {"english": "how do I get to Dr. Nat's house?", "korean": "당장은 닥터 냇의
+집으로 안내해요"},
+  {"english": "-Dr. Nat? -Yes, quickly.", "korean": "- 닥터 냇이요?
+- 빨리요"},
+  {"english": "I regret my stalling.", "korean": "시간을 끈 게
+후회되는군요"},
+  {"english": "I only hope we're not too late. Now, just get down!", "korean": "늦지 않았길 빌 뿐이에요
+고개나 숙여요!"},
+  {"english": "Hail Mary, full of grace the Lord is with you.", "korean": "은총이 가득하신 마리아님
+기뻐하소서"},
+  {"english": "Blessed art thou amongst women…", "korean": "주님께서 함께 계시니…"},
+  {"english": "…sir, that I respect you. I respect the badge.", "korean": "경관님의 권위는
+존중하지만"},
+  {"english": "But this is our church and I'm not telling you that I'm gonna resort to violence,", "korean": "여긴 우리 성당이에요
+폭력을 쓰진 않겠지만"},
+  {"english": "but we're gonna stay here all night if we have to. We are seeing that crypt!", "korean": "여기서 밤을 새워서라도
+그 묘실을 봐야겠어요"},
+  {"english": "-Is it real? -They won't let us in.", "korean": "- 진짜예요?
+- 못 들어가게 해요"},
+  {"english": "I need to see.", "korean": "봐야겠어요"},
+  {"english": "Please, I need to see.", "korean": "제발요, 봐야 해요"},
+  {"english": "Dr. Nat?", "korean": "닥터 냇?"},
+  {"english": "Oh, God.", "korean": "세상에"},
+  {"english": "What's that smell?", "korean": "무슨 냄새죠?"},
+  {"english": "Just wait here.", "korean": "여기서 기다리세요"},
+  {"english": "Blanc.", "korean": "블랑"},
+  {"english": "Yep.", "korean": "네"},
+  {"english": "Oh, God.", "korean": "주여"},
+  {"english": "Right.", "korean": "좋아요"},
+  {"english": "Oh, Lord, that is…", "korean": "이거 정말…"},
+  {"english": "Wicks.", "korean": "윅스예요"},
+  {"english": "Yeah, that's… It's him.", "korean": "네, 맞네요"},
+  {"english": "-Is he… -Yeah.", "korean": "- 죽은…
+- 네"},
+  {"english": "I mean, for what it's worth these days.", "korean": "뭐, 요샌 장담하기도
+어렵습니다만"},
+  {"english": "Let's see now. Let's…", "korean": "어디 보자"},
+  {"english": "Okay.", "korean": "좋습니다"},
+  {"english": "This might get unpleasant.", "korean": "좀 불쾌해질 겁니다"},
+  {"english": "I mean, more unpleasant.", "korean": "실은 아주 많이"},
+  {"english": "Dr. Nat.", "korean": "닥터 냇"},
+  {"english": "In the flesh. Yeah… Or, what's left of it.", "korean": "그분 맞긴 합니다
+살이 많이 빠지셨네요"},
+  {"english": "Geraldine, it's… it's Blanc. Um…", "korean": "제럴딘, 블랑이에요"},
+  {"english": "Yeah, he's standing right here.", "korean": "네, 같이 있어요"},
+  {"english": "Listen to me.", "korean": "일단 들어봐요"},
+  {"english": "You're gonna wanna come to Dr. Nat's house.", "korean": "닥터 냇의 집으로
+지금 오세요"},
+  {"english": "There's a body. Or two.", "korean": "시신이 있습니다
+두 구"},
+  {"english": "It's all here.", "korean": "다 여기 있어요"},
+  {"english": "Yes, yeah. It's… it's finished, yeah.", "korean": "네, 끝난 상태예요"},
+  {"english": "I'll call you back.", "korean": "다시 걸게요"},
+  {"english": "Father Jud. Wait, wait.", "korean": "신부님, 잠깐만요"},
+  {"english": "I killed Samson. I have to do this.", "korean": "제가 샘슨을 죽였어요
+자수해야 해요"},
+  {"english": "I have to do it of my own free will or it won't mean anything.", "korean": "제 의지로 하지 않으면
+의미가 없어요"},
+  {"english": "Would you call Geraldine for me, please?", "korean": "제럴딘 서장님
+불러주시겠어요?"},
+  {"english": "Say Father Jud's returned to his church and he's ready to confess.", "korean": "주드가 돌아왔다고
+자백할 준비가 됐다고"},
+  {"english": "Father Jud. I'm here to arrest you for the murder", "korean": "주드 신부님 윅스와 샘슨을 살해한
+혐의로 체포합니다"},
+  {"english": "of Monsignor Jefferson Wicks and Samson Holt.", "korean": "윅스와 샘슨을 살해한
+혐의로 체포합니다"},
+  {"english": "And you're a person of interest in the death of Dr. Nathaniel Sharp.", "korean": "닥터 냇의 사망 건도
+참고인이시고요"},
+  {"english": "Nat is dead?", "korean": "냇이 죽었어요?"},
+  {"english": "Murdered in his home.", "korean": "집에서 살해당했어요"},
+  {"english": "We also recovered Wicks' body. It's over.", "korean": "윅스의 시신도 회수했고
+다 끝났어요"},
+  {"english": "Anything you say can be used against you in a court of law.", "korean": "모든 말은 법정에서
+불리하게 쓰일 수 있어요"},
+  {"english": "But if you'd like to confess to anything,", "korean": "하지만 뭐든
+자백하고 싶다면"},
+  {"english": "this seems like a pretty great place to do it.", "korean": "최적의 장소가
+아닌가 싶어요"},
+  {"english": "Yeah.", "korean": "네"},
+  {"english": "Years ago,", "korean": "몇 년 전…"},
+  {"english": "I murdered a man in a boxing ring.", "korean": "복싱 링에서
+사람을 죽였어요"},
+  {"english": "I killed him with hate in my heart.", "korean": "증오심을 품고 죽였죠"},
+  {"english": "Last night, that same sin rose in me and in a moment of", "korean": "어젯밤에도 같은 죄를
+저지르게 됐어요"},
+  {"english": "fear and rage, I--", "korean": "두려움과 분노로…"},
+  {"english": "I'm sorry, that was dramatic, but I needed you to stop talking.", "korean": "너무 극적이라 죄송해요
+근데 말씀 그만하세요"},
+  {"english": "-No. Father Jud-- -I was about to explain to everyone…", "korean": "- 아뇨, 주드 신부님
+- 그래도 해명해야…"},
+  {"english": "-Sit down and listen. -Stop talking.", "korean": "- 앉아서 들으세요
+- 말 그만해요"},
+  {"english": "Please, let him. You were continuing… Continue, you said last night…", "korean": "아뇨, 계속하세요
+어젯밤에…"},
+  {"english": "-In a moment of fear and rage… -I was about to do it…", "korean": "- 두려움과 분노로…
+- 말씀드리려고…"},
+  {"english": "You shall not silence the voice of the Lord!", "korean": "주님의 목소리를
+잠재우지 말라!"},
+  {"english": "But sit now and behold the wickedness and shame of the guilty", "korean": "자리에 앉아 죄인의 악행과 치부가
+만천하에 드러나는 것을"},
+  {"english": "laid bare before you all!", "korean": "목도하여라!"},
+  {"english": "What are you doing?", "korean": "뭐 하는 거예요?"},
+  {"english": "Let us begin with Wicks' murder.", "korean": "윅스 살인 사건부터
+시작합시다"},
+  {"english": "Right here on Good Friday.", "korean": "성금요일에
+이곳에서 벌어졌고"},
+  {"english": "The impossible crime.", "korean": "불가능한 범죄였죠"},
+  {"english": "And, Geraldine, you were correct in your deduction.", "korean": "서장님의 추리는
+정확했습니다"},
+  {"english": "When Monsignor Wicks collapsed in that closet space, he wasn't dead.", "korean": "윅스는 창고에 쓰러졌을 때
+죽은 상태가 아니었고"},
+  {"english": "He wasn't even stabbed, not yet.", "korean": "칼에 찔리지도 않은
+상태였습니다"},
+  {"english": "The flask he kept stashed in the breaker box", "korean": "윅스가 차단기함에
+숨겨둔 술병엔"},
+  {"english": "was spiked with a very powerful tranquilizer.", "korean": "누가 몰래 넣은
+강력한 진정제가 있었죠"},
+  {"english": "He drank from it.", "korean": "윅스는 그걸 마셨습니다"},
+  {"english": "Fortified himself.", "korean": "원기를 회복하려고"},
+  {"english": "And within minutes, fell to the floor, unconscious.", "korean": "그리고 몇 분 후
+기절한 채 쓰러졌죠"},
+  {"english": "The clanky clunk.", "korean": "철커덩 소리"},
+  {"english": "Leaving him defenseless", "korean": "무방비 상태였으니"},
+  {"english": "and giving the killer their chance to enter the closet", "korean": "범인이 창고로 들어가서"},
+  {"english": "and deliver the deadly blow.", "korean": "치명타를 날릴 기회였죠"},
+  {"english": "I… I said that already.", "korean": "내가 이미 말했잖아요"},
+  {"english": "Father Jud.", "korean": "주드 신부요"},
+  {"english": "No. The knife was in his back when I found him.", "korean": "아뇨, 발견했을 땐
+등에 칼이 있었어요"},
+  {"english": "There's something in his back.", "korean": "등에 뭔가 있어요"},
+  {"english": "So how? When? It's impossible. I saw.", "korean": "어떻게? 언제요? 불가능해요, 제가 봤어요"},
+  {"english": "What did you see?", "korean": "뭘 보셨죠?"},
+  {"english": "The red devil head.", "korean": "빨간 악마 두상"},
+  {"english": "Blood you assumed was Wicks'.", "korean": "그 피가 윅스의 것이라
+생각했겠죠"},
+  {"english": "Now, I showed you the answer to this, did you see?", "korean": "그 답은 보여드렸어요
+보셨나요?"},
+  {"english": "Il Diavolo.", "korean": "'일 디아블로'"},
+  {"english": "The pizza bar. The photograph.", "korean": "그 피자 바 사진"},
+  {"english": "You thought you saw,", "korean": "봤다고 생각했으나"},
+  {"english": "but that wasn't it, no.", "korean": "그게 아니었습니다"},
+  {"english": "It was a second identical lamp.", "korean": "똑같은 램프가
+하나 더 있었죠"},
+  {"english": "A second identical devil head.", "korean": "똑같은 악마 두상"},
+  {"english": "Yeah.", "korean": "네"},
+  {"english": "And it was also missing.", "korean": "그것도 사라졌죠"},
+  {"english": "Two devils.", "korean": "두 악마"},
+  {"english": "Yes.", "korean": "네"},
+  {"english": "Why two?", "korean": "왜 둘일까요?"},
+  {"english": "And why painted red?", "korean": "그리고 왜 빨갛게
+칠해졌을까요?"},
+  {"english": "It wasn't red though. It's red now.", "korean": "빨간색 아니었는데
+빨갛게 칠했네요?"},
+  {"english": "The same red as the Good Friday vestments.", "korean": "성금요일 제의와
+똑같은 빨간색이고"},
+  {"english": "The same exact red", "korean": "그 창고에서 나온"},
+  {"english": "as the mysterious thread found in the closet.", "korean": "의문의 빨간 실과
+똑같은 빨간색이죠"},
+  {"english": "Because the second devil head was there all the time.", "korean": "두 번째 악마 두상은
+원래부터 거기 있었어요"},
+  {"english": "Sewn to the back of his vestments.", "korean": "제의 등 부분에
+꿰매져 있었죠"},
+  {"english": "Hollow, light,", "korean": "속은 비어 있고
+가벼우면서"},
+  {"english": "and filled with a small squib of blood", "korean": "작은 피 주머니가
+들어 있었어요"},
+  {"english": "triggered by an RF remote.", "korean": "리모컨으로
+작동하는 주머니가"},
+  {"english": "Set off at the exact right moment.", "korean": "완벽한 타이밍에
+작동한 거죠"},
+  {"english": "Monsignor?", "korean": "몬시뇰?"},
+  {"english": "The doctor.", "korean": "의사"},
+  {"english": "A voice of authority", "korean": "뒤늦게 등장해"},
+  {"english": "who can wait for the discovery he needs before taking charge.", "korean": "직업적인 권위로
+상황을 장악하죠"},
+  {"english": "There's something in his back.", "korean": "등에 뭔가 있어요"},
+  {"english": "Wait. Don't touch it.", "korean": "잠깐, 만지지 마요"},
+  {"english": "A moment of distraction presents itself.", "korean": "시선이 분산된 순간"},
+  {"english": "And the deed is quickly done.", "korean": "범행을 순식간에 끝내죠"},
+  {"english": "His final task,", "korean": "마지막 임무는"},
+  {"english": "to remove the incriminating drug-laced flask.", "korean": "약이 섞인 술병을
+빼돌리는 거였습니다"},
+  {"english": "But where was it? It was gone.", "korean": "하지만 어디 갔는지
+보이지 않았어요"},
+  {"english": "The one hiccup in his plan.", "korean": "계획에 한 가지
+차질이 생긴 거죠"},
+  {"english": "The result of a moment of foolish grace by Father Jud", "korean": "주드 신부가
+어리석은 자비로"},
+  {"english": "who concealed the flask to hide Wicks' drinking", "korean": "윅스의 음주 사실을
+감추려고 숨기고"},
+  {"english": "and returned later to retrieve it.", "korean": "나중에 와서
+다시 챙겼습니다"},
+  {"english": "My God.", "korean": "세상에"},
+  {"english": "Nat.", "korean": "냇이…"},
+  {"english": "Why?", "korean": "왜 죽였죠?"},
+  {"english": "Wicks was going to scorch the earth.", "korean": "윅스는 모든 걸
+불사를 생각이었어요"},
+  {"english": "He was going to ruin him.", "korean": "냇의 인생도
+망가질 거였죠"},
+  {"english": "No. The bigger why. The why that brought you here.", "korean": "아뇨, 더 큰 이유요
+탐정님이 관심 가진 이유"},
+  {"english": "Why do all this insane, elaborate stuff?", "korean": "왜 이렇게 교묘하게
+계획을 세우고"},
+  {"english": "The theatricality? The impossible crime.", "korean": "불가능한 범죄로
+연출한 거죠?"},
+  {"english": "Why?", "korean": "왜?"},
+  {"english": "Indeed.", "korean": "바로 그겁니다"},
+  {"english": "Okay, so… if Dr. Nat killed Wicks,", "korean": "그럼 냇이 윅스를
+죽인 거라면"},
+  {"english": "who killed Nat?", "korean": "냇은 누가 죽였죠?"},
+  {"english": "Well, now we get to it.", "korean": "이제 본론으로 가죠"},
+  {"english": "Not some fiddly locked-door mystery", "korean": "자질구레한 장치와
+단서가 있는"},
+  {"english": "with devices and clues,", "korean": "밀실 미스터리가 아니라"},
+  {"english": "but a much, much larger scheme.", "korean": "훨씬 거대한 음모로"},
+  {"english": "One whose roots run to the bedrock of this church.", "korean": "이 성당의 근간에
+뿌리를 두고 있어서"},
+  {"english": "And one which draws me,", "korean": "저 같은 비신자마저"},
+  {"english": "an unbeliever in every sense of the word,", "korean": "신앙의 왕국으로 이끄는"},
+  {"english": "into the realm of belief.", "korean": "그런 음모 말입니다"},
+  {"english": "To understand this case,", "korean": "사건을 이해하기 위해선"},
+  {"english": "I had to look at the myth that was being constructed.", "korean": "만들어지고 있던 신화를
+들여다봐야 했습니다"},
+  {"english": "Not to solve whether it was real or not,", "korean": "그 신화의 진위를
+가리는 게 아니라"},
+  {"english": "but to feel in my soul", "korean": "그것이 전달하려 애쓰는"},
+  {"english": "the essence of that which it strove to convey.", "korean": "그 핵심을 영혼으로
+느껴야 했습니다"},
+  {"english": "A holy priest.", "korean": "한 거룩한 사제가"},
+  {"english": "Struck down by no man, but by the hand of Satan himself.", "korean": "인간이 아니라
+사탄의 손에 쓰러진다"},
+  {"english": "Laid to rest in the sealed tomb of his father,", "korean": "그리고 봉인된 묘에
+안장되었으나"},
+  {"english": "but then risen", "korean": "부활한다"},
+  {"english": "by the will of God.", "korean": "하느님의 뜻으로"},
+  {"english": "Risen as something new. No longer a fallible man,", "korean": "불완전한 인간이 아니라
+새로운 모습으로 부활해"},
+  {"english": "but now a symbol of the Lord's power over death.", "korean": "죽음을 이긴 신의 권능을
+상징하는 존재가 된다"},
+  {"english": "His justice for the holy.", "korean": "거룩한 자에겐 정의를"},
+  {"english": "His vengeance for the wicked.", "korean": "악인에겐 복수를"},
+  {"english": "Okay. And now, what really happened?", "korean": "그래서 실제로는
+어떻게 된 건데요?"},
+  {"english": "Yes. Yes.", "korean": "그렇습니다"},
+  {"english": "It is time to break this tawdry facade", "korean": "이제 기적과 부활의
+가면을 부수고"},
+  {"english": "of miracles and resurrections and reveal what really happened.", "korean": "실제 일어난 일을
+밝혀낼 시간입니다"},
+  {"english": "It is time for Benoit Blanc's", "korean": "이 브누아 블랑이"},
+  {"english": "final checkmate over the mysteries of faith!", "korean": "이 믿음의 미스터리에
+체크메이트를 외칠 시간입니다!"},
+  {"english": "Blanc, are you… Are you okay?", "korean": "블랑, 괜찮으세요?"},
+  {"english": "Damascus.", "korean": "다마스쿠스"},
+  {"english": "Damascus?", "korean": "다마스쿠스요?"},
+  {"english": "Like… a road to Damascus thing?", "korean": "그… 다마스쿠스로 가는
+길 얘기예요?"},
+  {"english": "Yes, yes, Damascus.", "korean": "네, 다마스쿠스"},
+  {"english": "Shit.", "korean": "젠장"},
+  {"english": "Blanc?", "korean": "블랑?"},
+  {"english": "I cannot solve this case.", "korean": "이 사건은
+내가 풀 수 없어요"},
+  {"english": "What?", "korean": "네?"},
+  {"english": "Are you saying that your conclusion, Benoit Blanc,", "korean": "그게 결론인가요?"},
+  {"english": "is that Monsignor Wicks rose from the dead?", "korean": "몬시뇰 윅스는
+죽음에서 부활했고"},
+  {"english": "That it was a miracle?", "korean": "그건 기적이었다?"},
+  {"english": "I'm saying I cannot solve this case.", "korean": "이 사건은 내가
+풀 수 없단 얘깁니다"},
+  {"english": "That works.", "korean": "그거면 됐어요"},
+  {"english": "Thank you.", "korean": "고마워요"},
+  {"english": "Blanc?", "korean": "블랑?"},
+  {"english": "If you know what really happened, you should tell everyone.", "korean": "내막을 알고 있으면
+모두에게 말해주세요"},
+  {"english": "Is this you sparing our faith or being respectful or something?", "korean": "우리의 신앙을 위해
+숨겨주려는 거예요?"},
+  {"english": "Because we deserve the truth.", "korean": "우린 진실을 알
+자격이 있어요"},
+  {"english": "It is not.", "korean": "그게 아닙니다"},
+  {"english": "I need the truth.", "korean": "진실을 알아야겠어요"},
+  {"english": "Can't you just", "korean": "그냥 좀…"},
+  {"english": "give us the answer? Isn't that what all this is for?", "korean": "말해주면 안 돼요?
+그러려고 수사했잖아요"},
+  {"english": "And would you consider blurbing my book?", "korean": "혹시 내 책 추천사
+생각 있으세요?"},
+  {"english": "No.", "korean": "아뇨"},
+  {"english": "Okay. All right. Show's over. Everyone out.", "korean": "자, 쇼 끝났어요
+전부 나가세요"},
+  {"english": "Out. Out.", "korean": "나가요"},
+  {"english": "Yeah, can you stand back, sir?", "korean": "물러서 주세요"},
+  {"english": "Okay, can we keep them back…", "korean": "전부 통제선 밖으로…"},
+  {"english": "I add another chapter and then we're… we're ready.", "korean": "한 챕터만 쓰면
+완성이에요"},
+  {"english": "We're ready to publish. Trust me, Alan.", "korean": "출간만 하면 돼요
+믿어봐요, 앨런"},
+  {"english": "Call Random House, everybody. It's gonna be huge!", "korean": "출판사에 연락 다 돌려요
+대박 터질 거예요"},
+  {"english": "What we've witnessed is a miracle confirmed by Benoit Blanc himself.", "korean": "브누아 블랑이
+인정한 기적이에요"},
+  {"english": "The world will know what happened today here at Chimney Rock.", "korean": "이제 세상 모두가
+알게 되실 거예요"},
+  {"english": "You can find out yourself. Follow my YouTube channel @CyDraven…", "korean": "'싸이 드레이븐'
+유튜브 채널로 오시면…"},
+  {"english": "What a mess.", "korean": "난장판이네"},
+  {"english": "I assume they'll arrest Father Jud now.", "korean": "지금쯤 주드 신부를
+체포하고 있겠네요"},
+  {"english": "Yes.", "korean": "그래"},
+  {"english": "I suppose they will.", "korean": "그러겠지"},
+  {"english": "What the hell was that?", "korean": "아까는 뭐예요?"},
+  {"english": "Road to Damascus.", "korean": "다마스쿠스로 가는 길"},
+  {"english": "Scales fell from my eyes.", "korean": "눈을 가리던
+비늘이 벗겨졌어요"},
+  {"english": "So what? Facts, schmacks?", "korean": "그래서요?
+사실이고 뭐고 됐어요?"},
+  {"english": "You believe in God and all this mishegoss is real?", "korean": "신을 믿게 됐고
+전부 진짜라고요?"},
+  {"english": "No, no. God is a fiction.", "korean": "아뇨, 신은 허구예요"},
+  {"english": "My revelation came from…", "korean": "저의 깨달음은…"},
+  {"english": "from Father Jud.", "korean": "주드 신부에게서 왔어요"},
+  {"english": "His example to have grace.", "korean": "은총을 베푸는 모습에서"},
+  {"english": "Grace for my enemy.", "korean": "원수를 향한 은총"},
+  {"english": "Grace for the broken.", "korean": "무너진 자를 위한 은총"},
+  {"english": "Grace for those who", "korean": "은총을 받을 자격도…"},
+  {"english": "deserve it the least.", "korean": "없는 자들을 위한 은총"},
+  {"english": "But who need it the most.", "korean": "은총이 가장 필요한…"},
+  {"english": "For the guilty.", "korean": "죄인을 위한 은총"},
+  {"english": "Mr. Blanc.", "korean": "블랑 씨"},
+  {"english": "You know the truth.", "korean": "진실을 아시는군요"},
+  {"english": "I do, yes.", "korean": "네, 압니다"},
+  {"english": "And you made yourself the fool just now.", "korean": "그런데도 바보를
+자처하셨어요"},
+  {"english": "So that you could do this of your own free will.", "korean": "당신이 자유 의지로
+하길 바랐습니다"},
+  {"english": "And now you better do it. Quickly.", "korean": "서둘러 하시죠"},
+  {"english": "Thank you.", "korean": "감사해요"},
+  {"english": "Father Jud.", "korean": "주드 신부님"},
+  {"english": "What do I do?", "korean": "뭘 해야 하죠?"},
+  {"english": "What you were born to do.", "korean": "소명을 다하세요"},
+  {"english": "Be her priest.", "korean": "사제가 되어 주세요"},
+  {"english": "Take her confession.", "korean": "고해를 들어줘요"},
+  {"english": "Bless me, Father, for I have sinned.", "korean": "성부와 성자와 성령의
+이름으로 아멘"},
+  {"english": "It is a week since my last confession.", "korean": "고해한 지
+1주일 됐습니다"},
+  {"english": "I told myself it started with pure intent.", "korean": "순수한 의도로 시작했다고
+스스로에게 말해 왔어요"},
+  {"english": "But the truth is", "korean": "하지만 사실은…"},
+  {"english": "it started with a lie.", "korean": "거짓말에서 시작됐어요"},
+  {"english": "Prentice.", "korean": "프렌티스"},
+  {"english": "Prentice.", "korean": "프렌티스"},
+  {"english": "I saw him take his final communion.", "korean": "마지막 영성체를
+하시는 걸 봤어요"},
+  {"english": "This is Eve's Apple, Martha.", "korean": "이게 이브의 사과란다"},
+  {"english": "My entire cursed fortune.", "korean": "나의 저주받은
+전 재산이지"},
+  {"english": "All the sin in the world.", "korean": "세상의 모든 죄"},
+  {"english": "All that Eve hungers for.", "korean": "이브가 갈망하는
+모든 것"},
+  {"english": "I have trapped it.", "korean": "그걸 여기 가뒀다"},
+  {"english": "It shall never again be plucked by evil hands.", "korean": "다신 악의 손에
+떨어지지 않을 게다"},
+  {"english": "The body of Christ.", "korean": "그리스도의 몸"},
+  {"english": "He took the jewel to his grave.", "korean": "보석을 무덤으로
+가져가신 거죠"},
+  {"english": "I swore that I would protect this great secret.", "korean": "난 그 엄청난 비밀을
+지키겠다 맹세했지만"},
+  {"english": "But Grace, she discovered that he had bought the diamond.", "korean": "그레이스가 다이아몬드의
+존재를 알아챘어요"},
+  {"english": "I don't know how.", "korean": "어떻게 알아냈는지"},
+  {"english": "She knew her fancy brands.", "korean": "명품을 잘 아니까요"},
+  {"english": "What would come in a custom-made Fabergé box,", "korean": "2만 달러는 족히 될
+주문 제작함에"},
+  {"english": "itself worth maybe $20,000?", "korean": "뭐가 담겨 오겠어요?"},
+  {"english": "Not a trinket or a plastic Jesus, no.", "korean": "조잡한 장식품이나
+플라스틱 예수상?"},
+  {"english": "Something facet-cut, worth a fortune.", "korean": "정교하게 커팅되고
+어마어마하게 값진 것"},
+  {"english": "A jewel.", "korean": "보석이죠"},
+  {"english": "But she didn't know where he hid it.", "korean": "하지만 어디에
+숨겼는지 몰랐어요"},
+  {"english": "So that night…", "korean": "그래서 그날 밤에…"},
+  {"english": "She didn't desecrate the church in anger.", "korean": "분노로 성당을
+모독한 게 아니군요"},
+  {"english": "No, she was looking for the hidden jewel.", "korean": "네, 숨겨진 보석을
+찾던 거죠"},
+  {"english": "A dark life of desperation.", "korean": "절망으로 가득 찬
+암울한 인생"},
+  {"english": "A prisoner to shame and judgment.", "korean": "수치와 단죄 속에
+갇힌 죄수"},
+  {"english": "It was her one way out.", "korean": "보석이 유일한
+탈출구였던 겁니다"},
+  {"english": "That poor girl.", "korean": "가여운 사람…"},
+  {"english": "Martha, what did you say to her?", "korean": "그 여자에게
+뭐라고 하셨죠?"},
+  {"english": "I know where he hid it.", "korean": "어디 숨겼는지 알아요"},
+  {"english": "And you'll never find it.", "korean": "당신은 죽어도
+못 찾을 거예요"},
+  {"english": "You harlot whore.", "korean": "이 음탕한 창녀야"},
+  {"english": "Where is it?", "korean": "어디 있어?"},
+  {"english": "Where is it, you little shit?", "korean": "어디 있어?
+이 맹랑한 년아!"},
+  {"english": "I kept the secret of Eve's Apple", "korean": "이브의 사과의 비밀을"},
+  {"english": "locked in my heart for 60 years.", "korean": "60년이나 가슴속에
+봉인해 왔어요"},
+  {"english": "My terrible burden.", "korean": "끔찍한 멍에였죠"},
+  {"english": "Until…", "korean": "그러다가…"},
+  {"english": "Until…", "korean": "그러다가…"},
+  {"english": "I challenged you to confess it.", "korean": "제가 고해해 보라고
+다그쳤던 날이군요"},
+  {"english": "With defiant pride,", "korean": "오만한 자존심에…"},
+  {"english": "I confessed.", "korean": "고해했죠"},
+  {"english": "To the wrong priest.", "korean": "잘못된 사제에게"},
+  {"english": "Time is of the essence now.", "korean": "이제 시간이 중요합니다"},
+  {"english": "Last Sunday, in the rectory,", "korean": "일요일, 사제관에서"},
+  {"english": "Vera confronted Wicks and you learned about Cy.", "korean": "베라가 윅스에게 따질 때
+싸이에 대해 알게 됐죠"},
+  {"english": "I could accept that he had strayed.", "korean": "한때의 일탈은
+받아들일 수 있지만"},
+  {"english": "But as he spoke, something became clear.", "korean": "말을 듣고 있자니
+뭔가가 명확해졌어요"},
+  {"english": "This was something much bigger.", "korean": "훨씬 커다란
+문제란 걸 깨달았죠"},
+  {"english": "He was embracing that terrible boy.", "korean": "그 끔찍한 애송이와
+결탁한 거였어요"},
+  {"english": "That's when I suspected.", "korean": "그때 의심이 들었죠"},
+  {"english": "So you call the construction company.", "korean": "그래서 건설 회사에
+전화하셨군요"},
+  {"english": "Thank you, James.", "korean": "고마워요, 제임스"},
+  {"english": "And I was certain.", "korean": "그때 확신했어요"},
+  {"english": "He had ordered the equipment to open the crypt", "korean": "권력욕으로
+다이아몬드를 훔치려고"},
+  {"english": "to steal the diamond for his own greed and lust for power.", "korean": "묘실을 열 장비를
+예약한 거였어요"},
+  {"english": "The corrupting sin of Eve's Apple would be unearthed", "korean": "이브의 사과라는 죄악이
+세상에 드러나고"},
+  {"english": "and this church would fall", "korean": "성당이 몰락할 위기였어요"},
+  {"english": "because of everything Prentice had warned me about.", "korean": "프렌티스가 경고했던 대로요"},
+  {"english": "I had failed him.", "korean": "제가 그분을 실망시켰어요"},
+  {"english": "All my life,", "korean": "평생 저는…"},
+  {"english": "I was not the bad one. I was the good one.", "korean": "악한 자가 아니라
+선한 자였어요"},
+  {"english": "The faithful one.", "korean": "신실한 자"},
+  {"english": "Serving and protecting the church.", "korean": "이 성당을 섬기고
+지키는 자"},
+  {"english": "If I failed in that, what is my life?", "korean": "그 일에 실패한다면
+제 삶은 뭐가 되겠어요?"},
+  {"english": "I understand.", "korean": "이해해요"},
+  {"english": "My sole purpose", "korean": "제 유일한 소명이…"},
+  {"english": "and I failed.", "korean": "무너져 버렸어요"},
+  {"english": "Unless…", "korean": "하지만…"},
+  {"english": "Unless…", "korean": "하지만…"},
+  {"english": "Unless I could… I could steal the jewel first", "korean": "하지만 그 보석을
+먼저 훔쳐서"},
+  {"english": "and get rid of it forever.", "korean": "영영 없애버리면
+되는 거였죠"},
+  {"english": "And with the same stroke,", "korean": "그리고 그 김에…"},
+  {"english": "raise Wicks up as a miraculous risen saint.", "korean": "윅스를 부활한 성인으로
+추대하려 했어요"},
+  {"english": "Not a fallible man, but a symbol", "korean": "흠결 있는
+인간이 아니라"},
+  {"english": "that would save my church.", "korean": "제 성당을 구해낼
+상징으로"},
+  {"english": "All it would take is a miracle.", "korean": "필요한 것은 기적뿐이었죠"},
+  {"english": "So I formed my plan.", "korean": "그래서 계획을 짰어요"},
+  {"english": "Wicks' death must be a holy mystery.", "korean": "윅스의 죽음은
+거룩한 미스터리여야 하고"},
+  {"english": "Unsolvable and divine.", "korean": "해결 불가능하며
+신성해야 했어요"},
+  {"english": "But you couldn't do it alone.", "korean": "하지만 혼자서는
+무리였겠죠"},
+  {"english": "No.", "korean": "네"},
+  {"english": "A weak man, I thought.", "korean": "나약하고"},
+  {"english": "Desperate.", "korean": "절박한 사람"},
+  {"english": "Someone who would fall in line to save the church", "korean": "성당을 구한다는
+명분을 따르고 자기 치부를 덮기 위해
+기꺼이 동조할 사람"},
+  {"english": "and stay in line to cover his shame.", "korean": "자기 치부를 덮기 위해
+기꺼이 동조할 사람"},
+  {"english": "And who had access to medical-grade tranquilizers.", "korean": "그리고 의료용 진정제를
+구할 수 있는 사람"},
+  {"english": "Yes. And that.", "korean": "네, 그것도요"},
+  {"english": "It all went according to plan.", "korean": "전부 다 계획대로
+진행됐어요"},
+  {"english": "Oh, God.", "korean": "맙소사"},
+  {"english": "My vanity. So wicked.", "korean": "얼마나 오만하고
+사악했는지"},
+  {"english": "Martha.", "korean": "마사"},
+  {"english": "I understand, I promise, I do.", "korean": "저는 다 이해해요"},
+  {"english": "Keep going. I'm here.", "korean": "계속하세요
+저 여기 있어요"},
+  {"english": "I didn't reckon the cost.", "korean": "그 대가를
+예상 못 했어요"},
+  {"english": "Forgive me, Samson.", "korean": "용서해요, 샘슨"},
+  {"english": "Strong Samson, faithful Samson.", "korean": "강하고 충직한 샘슨"},
+  {"english": "Samson. Who made the coffins.", "korean": "그 관을 만든 사람이요"},
+  {"english": "Shit.", "korean": "젠장"},
+  {"english": "You will rise again.", "korean": "다시 부활할 거예요"},
+  {"english": "It will be okay.", "korean": "괜찮을 거예요"},
+  {"english": "You will rise again.", "korean": "다시 부활할 거예요"},
+  {"english": "It will be okay.", "korean": "괜찮을 거예요"},
+  {"english": "I promise.", "korean": "내가 약속해요"},
+  {"english": "He didn't understand why we were doing it.", "korean": "그걸 하는 이유도
+잘 몰랐어요"},
+  {"english": "Anything for you, my angel.", "korean": "뭐든 말만 해요
+나의 천사"},
+  {"english": "But he trusted me.", "korean": "하지만 날 믿었죠"},
+  {"english": "Because he loved me.", "korean": "날 사랑했으니까"},
+  {"english": "Oh, Lord.", "korean": "주여"},
+  {"english": "How did it go so wrong?", "korean": "어쩌다 이렇게 됐는지"},
+  {"english": "It was supposed to be so simple.", "korean": "원래 간단한 일이었어요"},
+  {"english": "The doctor gives the signal.", "korean": "냇이 신호를 주고"},
+  {"english": "Samson retrieves the jewel.", "korean": "샘슨이 보석을 회수하면"},
+  {"english": "The Lazarus door serves its purpose.", "korean": "라자로의 문이
+제 역할을 하고"},
+  {"english": "All caught on camera the way we planned.", "korean": "우리가 계획한 대로
+카메라에 담기면"},
+  {"english": "Dr. Nat would drive off with Wicks' body in his truck", "korean": "냇이 윅스의 시신을
+트럭에 싣고"},
+  {"english": "and dispose of it in that nasty gook in his cellar.", "korean": "자기 지하실로 가져가
+처리하는 거였어요"},
+  {"english": "And the next day, Samson would tell the tale of the risen saint", "korean": "다음 날 샘슨이
+성자가 부활했다며"},
+  {"english": "and his word of blessing to his faithful groundskeeper", "korean": "승천하시기 전에
+자길 축복했다고"},
+  {"english": "before ascending back into heaven.", "korean": "이야기를
+퍼뜨리면 끝이었죠"},
+  {"english": "A miracle.", "korean": "기적이라고…"},
+  {"english": "It would have been perfect.", "korean": "그럼 완벽했을 거예요"},
+  {"english": "I wasn't supposed to be there.", "korean": "제가 불청객처럼
+나타난 거였군요"},
+  {"english": "You most certainly were not.", "korean": "나타나면 안 됐어요"},
+  {"english": "Did you know what had happened when you found Samson's body?", "korean": "샘슨의 시신을 봤을 때
+상황을 알고 있었나요?"},
+  {"english": "I had an idea.", "korean": "짐작은 했어요"},
+  {"english": "No, no!", "korean": "안 돼!"},
+  {"english": "But I had to be sure.", "korean": "하지만 확신이 필요했죠"},
+  {"english": "Praise be.", "korean": "찬양하라"},
+  {"english": "It's accomplished.", "korean": "이루어졌도다"},
+  {"english": "Then he told me the fairy tale", "korean": "그리고 뻔뻔하게도"},
+  {"english": "of how everything had gone according to plan.", "korean": "다 계획대로 됐다고
+이야기하더군요"},
+  {"english": "It was only then that I told him I'd been to the crypt.", "korean": "난 그제야 묘실에
+다녀왔다고 말했어요"},
+  {"english": "And I knew he was lying.", "korean": "그때 거짓말이란 걸
+간파했죠"},
+  {"english": "And then he told me the truth.", "korean": "그러니 사실대로
+얘기하더군요"},
+  {"english": "Shit. We can't let him see us.", "korean": "젠장, 눈에 띄면
+안 돼요"},
+  {"english": "Jesus.", "korean": "세상에"},
+  {"english": "My second mistake.", "korean": "제 두 번째 실수는"},
+  {"english": "Underestimating the temptation of Eve's Apple.", "korean": "이브의 사과의 유혹을
+과소평가한 거죠"},
+  {"english": "Our agreed mission was to destroy it or throw it in the sea.", "korean": "우린 보석을 파괴하거나
+바다에 던지기로 했어요"},
+  {"english": "But all this power will I give thee.", "korean": "'모든 권세와 영광을
+당신에게 주겠소'"},
+  {"english": "Christ himself could resist temptation,", "korean": "그리스도께서는
+유혹을 물리치셨지만"},
+  {"english": "but this desperate little man,", "korean": "이 절박하고
+보잘것없는 사내에겐"},
+  {"english": "all that stood in his way was Samson and I.", "korean": "샘슨과 저만이
+유일한 걸림돌이었죠"},
+  {"english": "Now, here was his opportunity.", "korean": "그때 기회를
+포착한 거예요"},
+  {"english": "To remove his obstacles.", "korean": "장애물을 치울 기회"},
+  {"english": "Frame a young priest with a violent past", "korean": "폭력 전과가 있는
+젊은 신부에게 뒤집어씌우고"},
+  {"english": "and keep the jewel.", "korean": "보석을 차지할 기회"},
+  {"english": "He took it.", "korean": "그 기회를 잡았어요"},
+  {"english": "Then all that remained in his way was me.", "korean": "그리고 남은 장애물은
+저 하나였어요"},
+  {"english": "He had poisoned my coffee with a lethal dose of pentobarbital.", "korean": "제 커피에 치사량의
+펜토바르비탈을 넣었죠"},
+  {"english": "No remedy once ingested.", "korean": "그건 해독제도 없어요"},
+  {"english": "Mm, painless.", "korean": "고통은 없어요"},
+  {"english": "A little numbness in the lips.", "korean": "입술이 약간
+마비되는 정도지"},
+  {"english": "Then in ten minutes, time for your final prayer.", "korean": "그러다 10분이 지나면
+마지막 기도를 해야죠"},
+  {"english": "Then he begged me to understand why he was doing all this.", "korean": "그런 짓을 한 이유를
+구구절절 설명하더군요"},
+  {"english": "That the money would lure back his harpy wife,", "korean": "욕심 많던 아내를
+돈으로 되찾겠다나"},
+  {"english": "blah, blah, blah.", "korean": "어쩌고저쩌고"},
+  {"english": "I told him I understood.", "korean": "이해한다고 했어요"},
+  {"english": "I understood why he did it.", "korean": "왜 그랬는지 안다고"},
+  {"english": "I had understood it all.", "korean": "저는 모든 걸
+알고 있었죠"},
+  {"english": "These things I did with", "korean": "이 모든 일들은"},
+  {"english": "hatred in my heart.", "korean": "증오로 저지른 거예요"},
+  {"english": "Vengeance is mine, said the Lord.", "korean": "주께서 말씀하셨죠
+'복수는 나의 것'"},
+  {"english": "And that is the story the crime scene will tell the world, but…", "korean": "세상은 주께서 내리신
+벌이라 하겠지만"},
+  {"english": "…inside my heart,", "korean": "제 마음속에서"},
+  {"english": "I know.", "korean": "알고 있어요"},
+  {"english": "Vengeance is mine.", "korean": "복수는 나의 것임을"},
+  {"english": "These sins I confess to you, Father.", "korean": "이 죄들을
+신부께 고해합니다"},
+  {"english": "I have lied, I have killed,", "korean": "저는 거짓말을 했고
+살인을 했고"},
+  {"english": "and now", "korean": "이제는…"},
+  {"english": "I have topped it all off with a real doozy.", "korean": "대미를 장식할
+큰 죄를 저질렀습니다"},
+  {"english": "Father. Quickly now, quickly.", "korean": "신부님, 서두르세요"},
+  {"english": "What's happening?", "korean": "무슨 일이죠?"},
+  {"english": "I knew when I saw her lips…", "korean": "입술을 보고 알았어요"},
+  {"english": "it was already too late.", "korean": "이미 너무 늦었더군요"},
+  {"english": "She's taken the pentobarbital.", "korean": "펜토바르비탈을 마셨어요"},
+  {"english": "-Oh. Oh, God. Call the ambulance now! -On it!", "korean": "- 이런, 구급차 불러!
+- 네!"},
+  {"english": "There might be a poison kit in the prowler!", "korean": "순찰차에 해독 키트가
+있을지도 몰라!"},
+  {"english": "Forgive me, Father,", "korean": "용서하세요, 신부님"},
+  {"english": "for all you have endured.", "korean": "고초를 겪게 해서"},
+  {"english": "Forgive me, Lord, for… for Wicks and Nat and…", "korean": "용서하세요, 주님
+윅스와 냇과…"},
+  {"english": "Samson.", "korean": "샘슨에게 지은 죄를"},
+  {"english": "My sweet Samson.", "korean": "나의 샘슨"},
+  {"english": "And Grace.", "korean": "그리고 그레이스도요"},
+  {"english": "Martha.", "korean": "마사"},
+  {"english": "Grace.", "korean": "그레이스"},
+  {"english": "You're safe now.", "korean": "이제 안전해요"},
+  {"english": "Let it go.", "korean": "내려놓으세요"},
+  {"english": "Let the hatred go.", "korean": "증오를 내려놓으세요"},
+  {"english": "Grace.", "korean": "그레이스"},
+  {"english": "Yes.", "korean": "네"},
+  {"english": "I see it now.", "korean": "이제야 보이네요"},
+  {"english": "That poor girl.", "korean": "그 불쌍한 여자"},
+  {"english": "Forgive me, Grace.", "korean": "날 용서해요, 그레이스"},
+  {"english": "Father…", "korean": "신부님"},
+  {"english": "you're really good at this.", "korean": "이 일에 소질이 있으시네요"},
+  {"english": "God, the father of mercies,", "korean": "인자하신 하느님 아버지"},
+  {"english": "through the death and resurrection of His Son", "korean": "성자의 죽음과 부활로"},
+  {"english": "has reconciled the world to Himself", "korean": "세상을 구원하시고"},
+  {"english": "and poured out the Holy Spirit for the forgiveness of sins,", "korean": "죄를 용서하시려고
+성령을 보내주셨으니"},
+  {"english": "and through the ministry of the Church,", "korean": "교회의 직무를 통하여"},
+  {"english": "may God grant you pardon and peace,", "korean": "이 교우에게
+용서와 평화를 주소서"},
+  {"english": "and I absolve you of your sins.", "korean": "당신의 죄를 용서합니다"},
+  {"english": "In the name of the Father and of the Son", "korean": "성부와 성자와…"},
+  {"english": "and the Holy Spirit.", "korean": "성령의 이름으로"},
+  {"english": "Shit.", "korean": "젠장"},
+  {"english": "The jewel was never found.", "korean": "그 보석은 끝내
+발견되지 않았죠"},
+  {"english": "The church closed for a while.", "korean": "성당은 한동안
+문을 닫았어요 \"1년 후"},
+  {"english": "The flock, what was left of them, scattered.", "korean": "남아 있던 신자들은
+흩어졌어요"},
+  {"english": "Some got what they wanted only to discover the one thing every holy man knows…", "korean": "부활 - 제퍼슨 윅스의
+살아있는 기적\" 어떤 이는 꿈을 이루고서야
+뻔한 사실을 깨달았죠"},
+  {"english": "God has a sense of humor.", "korean": "주님께선 유머 감각이
+있으시다는 걸"},
+  {"english": "And some got a fresh start.", "korean": "어떤 이는
+새출발을 했어요"},
+  {"english": "Maybe to find a path that's theirs, I hope so.", "korean": "자기 길을 찾기 위한
+선택이길 빌 뿐이에요"},
+  {"english": "And some got their miracle.", "korean": "어떤 이는
+기적을 체험했죠"},
+  {"english": "Not being cured or fixed,", "korean": "치료되거나
+고쳐지는 게 아니라"},
+  {"english": "but finding the sustaining power to wake up every day", "korean": "고통에도 불구하고
+매일 아침 일어나"},
+  {"english": "and do what we're here to do", "korean": "일상을 지탱하게 하는…"},
+  {"english": "in spite of the pain.", "korean": "힘을 찾는 것"},
+  {"english": "Daily bread.", "korean": "일용할 양식처럼"},
+  {"english": "And that's what I pray for with you.", "korean": "당신을 위해서도
+기도하고 있어요"},
+  {"english": "That you find what you're looking for.", "korean": "원하는 것을 찾기를"},
+  {"english": "-Where is it? You know. -No! Cy, Cy!", "korean": "- 어디 있어? 알잖아
+- 안 돼요, 싸이!"},
+  {"english": "Goddamn it, I know you both know.", "korean": "둘 다 알잖아!"},
+  {"english": "This is your last chance or we're gonna drag you into court.", "korean": "법원 가기 싫으면
+이게 마지막 기회야"},
+  {"english": "Mr. Wicks, control yourself.", "korean": "윅스 씨, 자중하세요"},
+  {"english": "We'd hoped this mediation would resolve this matter.", "korean": "우리도 이 중재로
+해결되길 기대했습니다"},
+  {"english": "She gave it to them and they're hiding it. I know.", "korean": "마사가 준 걸
+숨긴 게 분명해요"},
+  {"english": "We've allowed your representatives to search the church and rectory thoroughly.", "korean": "성당과 사제관을
+샅샅이 뒤지셨지만"},
+  {"english": "They found nothing.", "korean": "아무것도 없었잖습니까"},
+  {"english": "Also, Mr. Blanc was there when Martha passed", "korean": "블랑 씨도
+마사의 임종을 지켰지만"},
+  {"english": "and he denies anything untoward.", "korean": "수상한 점은 없었다고
+하셨습니다"},
+  {"english": "Hey.", "korean": "야"},
+  {"english": "Hey!", "korean": "야!"},
+  {"english": "Any hint you've sold it, any big charity donations, you fix the roof,", "korean": "그걸 팔거나 기부하거나
+지붕을 고치거나"},
+  {"english": "you upgrade your shitty communion wine, I will watch,", "korean": "성찬용 와인이라도
+좋은 걸로 바꿔봐"},
+  {"english": "I will audit, I will find out.", "korean": "내가 두 눈 뜨고
+지켜볼 거니까"},
+  {"english": "I hope you come back to the church someday, Cy.", "korean": "언젠가 성당으로
+돌아오길 빌게요"},
+  {"english": "Your real inheritance is in Christ.", "korean": "당신의 진정한 유산은
+그리스도 안에 있어요"},
+  {"english": "Little punk bitch.", "korean": "싸가지 없는 새끼"},
+  {"english": "His video with you is still trending.", "korean": "탐정님 찍은 동영상이
+아직도 화제더군요"},
+  {"english": "Yes.", "korean": "네"},
+  {"english": "Benoit Blanc 'pwned'.", "korean": "'브누아 블랑 개털림'"},
+  {"english": "Owned with a \"P\". Whatever that means.", "korean": "'개털림'이라니
+뭔 뜻인지도 모르겠네요"},
+  {"english": "We keep pushing the facts out there.", "korean": "우리가 계속 진실을
+알리고 있네만"},
+  {"english": "Martha, what really happened. But it doesn't seem to matter.", "korean": "다들 진실엔
+관심이 없어 보여"},
+  {"english": "Wicks truthers keep flooding our Facebook. It's an outhouse fire.", "korean": "윅스 추종자들만 페이스북에
+똥파리처럼 꼬이더군"},
+  {"english": "Such a time to be alive.", "korean": "참 아름다운 시대야"},
+  {"english": "You're gonna be very popular once you open.", "korean": "성당 문을 열면
+자넨 유명해질 거야"},
+  {"english": "Maybe not in a good way.", "korean": "좋지 않은 쪽으로"},
+  {"english": "Are you ready to take that on?", "korean": "감당할 준비가 됐나?"},
+  {"english": "Let 'em come.", "korean": "오라고 하죠"},
+  {"english": "Good luck, kid.", "korean": "행운을 비네"},
+  {"english": "Listen, uh… Um…", "korean": "저기…"},
+  {"english": "I'm… I'm… I'm gonna go.", "korean": "전 가보겠습니다"},
+  {"english": "Uh, my first Mass is coming up if… if you wanna stick around.", "korean": "첫 미사가 곧 시작인데
+계시다 가시죠"},
+  {"english": "Um… That's so nice of you.", "korean": "말씀은 감사하지만"},
+  {"english": "There is, uh… nothing I would rather not do.", "korean": "그것보다 하기 싫은 일은
+없을 것 같군요"},
+  {"english": "Toodle-oo.", "korean": "갑니다"},
+  {"english": "Well, the moon is broken And the sky is cracked", "korean": "주드 듀플렌티시 신부
+모두를 환영합니다"},
+  {"english": "Welcome!", "korean": "어서 오세요!"},
+  {"english": "Come on up to the house", "korean": "웨이크 업 데드 맨"}
+];
+// Total cards: 2119
+
+        let currentIndex = 0;
+        let isFlipped = false;
+        let touchStartX = 0;
+        let touchStartY = 0;
+        let touchEndX = 0;
+        let touchEndY = 0;
+
+        // 페이지 로드 시 자동으로 데이터 로드
+        function initApp() {
+            // DOM 요소가 준비될 때까지 대기
+            if (!document.getElementById('loading')) {
+                setTimeout(initApp, 50);
+                return;
+            }
+            
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('file-input-container').style.display = 'none';
+            
+            // 내장된 데이터 사용
+            if (typeof FLASHCARD_DATA !== 'undefined' && FLASHCARD_DATA && Array.isArray(FLASHCARD_DATA) && FLASHCARD_DATA.length > 0) {
+                flashcards = FLASHCARD_DATA;
+                console.log('✅ 플래시카드 데이터 로드됨:', FLASHCARD_DATA.length, '개');
+                loadFlashcards();
+            } else {
+                // 데이터가 없으면 파일 입력 UI 표시
+                console.log('❌ 플래시카드 데이터를 찾을 수 없습니다. FLASHCARD_DATA:', typeof FLASHCARD_DATA);
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('file-input-container').style.display = 'block';
+            }
+        }
+
+        // DOM이 준비되면 실행 (FLASHCARD_DATA는 이미 스크립트에 포함되어 있음)
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', function() {
+                setTimeout(initApp, 100);
+            });
+        } else {
+            // 이미 로드된 경우 즉시 실행
+            setTimeout(initApp, 100);
+        }
+
+        // 파일 입력 이벤트
+        document.getElementById('csv-file').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                document.getElementById('file-name').textContent = '선택된 파일: ' + file.name;
+                document.getElementById('loading').style.display = 'block';
+                document.getElementById('file-input-container').style.display = 'none';
+                
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const text = e.target.result;
+                    parseCSV(text);
+                };
+                reader.readAsText(file, 'UTF-8');
+            }
+        });
+
+        // CSV 파싱
+        function parseCSV(text) {
+            const lines = text.split('\n');
+            flashcards = [];
+
+            for (let i = 1; i < lines.length; i++) {
+                const line = lines[i].trim();
+                if (!line) continue;
+
+                // CSV 파싱 (따옴표 처리)
+                const parts = [];
+                let currentPart = '';
+                let inQuotes = false;
+
+                for (let j = 0; j < line.length; j++) {
+                    const char = line[j];
+                    
+                    if (char === '"') {
+                        inQuotes = !inQuotes;
+                    } else if (char === ',' && !inQuotes) {
+                        parts.push(currentPart.trim());
+                        currentPart = '';
+                    } else {
+                        currentPart += char;
+                    }
+                }
+                parts.push(currentPart.trim());
+
+                if (parts.length >= 2) {
+                    const english = parts[0].replace(/^"|"$/g, '').trim();
+                    const korean = parts[1].replace(/^"|"$/g, '').trim();
+                    
+                    if (english && korean) {
+                        flashcards.push({
+                            english: english,
+                            korean: korean
+                        });
+                    }
+                }
+            }
+
+            if (flashcards.length > 0) {
+                loadFlashcards();
+            } else {
+                document.getElementById('loading').textContent = '카드 데이터를 찾을 수 없습니다.';
+            }
+        }
+
+        // 플래시카드 로드 및 표시
+        function loadFlashcards() {
+            if (flashcards.length > 0) {
+                const totalCards = flashcards.length;
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('flashcard-container').style.display = 'block';
+                document.getElementById('controls').style.display = 'flex';
+                document.getElementById('file-input-container').style.display = 'none';
+                document.getElementById('card-jump-container').style.display = '';
+                document.getElementById('total-cards').textContent = totalCards;
+                document.getElementById('jump-input').max = totalCards;
+                document.getElementById('jump-input').disabled = false;
+                document.getElementById('jump-btn').disabled = false;
+                showCard(0);
+            }
+        }
+
+        // 특정 카드로 이동
+        function jumpToCard() {
+            const input = document.getElementById('jump-input');
+            const cardNumber = parseInt(input.value);
+            
+            if (isNaN(cardNumber) || cardNumber < 1 || cardNumber > flashcards.length) {
+                alert(`1부터 ${flashcards.length} 사이의 숫자를 입력해주세요.`);
+                input.value = '';
+                return;
+            }
+            
+            showCard(cardNumber - 1); // 배열 인덱스는 0부터 시작
+            input.value = '';
+        }
+
+        // 카드 표시
+        function showCard(index) {
+            if (index < 0 || index >= flashcards.length) return;
+            
+            currentIndex = index;
+            isFlipped = false;
+            
+            const card = flashcards[index];
+            document.getElementById('front-text').textContent = card.english;
+            document.getElementById('back-text').textContent = card.korean;
+            document.getElementById('current-card').textContent = index + 1;
+            
+            const flashcard = document.getElementById('flashcard');
+            flashcard.classList.remove('flipped');
+            
+            updateProgress();
+            updateButtons();
+        }
+
+        // 카드 뒤집기
+        function flipCard() {
+            const flashcard = document.getElementById('flashcard');
+            isFlipped = !isFlipped;
+            flashcard.classList.toggle('flipped');
+        }
+
+        // 이전 카드
+        function prevCard() {
+            if (currentIndex > 0) {
+                showCard(currentIndex - 1);
+            }
+        }
+
+        // 다음 카드
+        function nextCard() {
+            if (currentIndex < flashcards.length - 1) {
+                showCard(currentIndex + 1);
+            }
+        }
+
+        // 진행률 업데이트
+        function updateProgress() {
+            const progress = ((currentIndex + 1) / flashcards.length) * 100;
+            document.getElementById('progress-fill').style.width = progress + '%';
+        }
+
+        // 버튼 상태 업데이트
+        function updateButtons() {
+            document.getElementById('prev-btn').disabled = currentIndex === 0;
+            document.getElementById('next-btn').disabled = currentIndex === flashcards.length - 1;
+        }
+
+        // 터치 이벤트 처리 (스와이프 제스처)
+        const flashcardElement = document.getElementById('flashcard');
+        
+        flashcardElement.addEventListener('touchstart', function(e) {
+            touchStartX = e.changedTouches[0].screenX;
+            touchStartY = e.changedTouches[0].screenY;
+        }, { passive: true });
+
+        flashcardElement.addEventListener('touchend', function(e) {
+            touchEndX = e.changedTouches[0].screenX;
+            touchEndY = e.changedTouches[0].screenY;
+            handleSwipe();
+        }, { passive: true });
+
+        function handleSwipe() {
+            const deltaX = touchEndX - touchStartX;
+            const deltaY = touchEndY - touchStartY;
+            const minSwipeDistance = 50;
+
+            // 수평 스와이프가 수직 스와이프보다 크면 좌우 이동
+            if (Math.abs(deltaX) > Math.abs(deltaY) && Math.abs(deltaX) > minSwipeDistance) {
+                if (deltaX > 0) {
+                    // 오른쪽으로 스와이프 - 이전 카드
+                    prevCard();
+                } else {
+                    // 왼쪽으로 스와이프 - 다음 카드
+                    nextCard();
+                }
+            } else if (Math.abs(deltaY) > Math.abs(deltaX) && Math.abs(deltaY) > minSwipeDistance) {
+                // 수직 스와이프 - 카드 뒤집기
+                flipCard();
+            } else if (Math.abs(deltaX) < 20 && Math.abs(deltaY) < 20) {
+                // 탭 - 카드 뒤집기
+                flipCard();
+            }
+        }
+
+        // 이벤트 리스너
+        flashcardElement.addEventListener('click', flipCard);
+        document.getElementById('flip-btn').addEventListener('click', flipCard);
+        document.getElementById('prev-btn').addEventListener('click', prevCard);
+        document.getElementById('next-btn').addEventListener('click', nextCard);
+        
+        // 터치 이벤트도 버튼에 추가
+        document.getElementById('flip-btn').addEventListener('touchend', function(e) {
+            e.preventDefault();
+            flipCard();
+        });
+        document.getElementById('prev-btn').addEventListener('touchend', function(e) {
+            e.preventDefault();
+            prevCard();
+        });
+        document.getElementById('next-btn').addEventListener('touchend', function(e) {
+            e.preventDefault();
+            nextCard();
+        });
+
+        // 입력 필드 엔터 키 이벤트
+        document.getElementById('jump-input').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                jumpToCard();
+            }
+        });
+
+        // 키보드 단축키
+        document.addEventListener('keydown', (e) => {
+            // 입력 필드에 포커스가 있을 때는 다른 단축키 무시
+            if (document.activeElement === document.getElementById('jump-input')) {
+                return;
+            }
+            
+            if (e.key === 'ArrowLeft') prevCard();
+            if (e.key === 'ArrowRight') nextCard();
+            if (e.key === ' ' || e.key === 'Enter') {
+                e.preventDefault();
+                flipCard();
+            }
+        });
+
+    </script>
+</body>
+</html>
